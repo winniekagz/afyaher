@@ -1,5 +1,7 @@
 # AfyaHer frontend experience
 
+> **Historical document.** It describes the retired assistant demo and older test counts. Current state: [audits/RELEASE_AUDIT_V0_1.md](audits/RELEASE_AUDIT_V0_1.md) (2 Dec 2026). Do not rely on this file for what is implemented today.
+
 Implemented from the user's approved six-screen UX brief and plan. The existing Day 1 constraints remain the foundation; the subsequent approval explicitly authorizes static educational content, source transparency, a labeled local assistant demo, and appointment-question editing. No database, authentication, live AI, RAG, or paid provider calls were added.
 
 ## Routes and components

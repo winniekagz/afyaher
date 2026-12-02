@@ -31,6 +31,15 @@ that review and permission to process the content is documented.
 
 ## Collection
 
+T-01 implementation (3 Dec 2026): storage and API formats remain unchanged.
+Approved records and Typesense hits now adapt into the immutable internal
+`EvidencePassage`. `search_approved_knowledge` runs whole-batch provenance and
+hash-ID citation resolution before projecting search results. Current registry
+and approval-record fingerprints reject stale internal snapshots; unknown,
+revoked, tampered or duplicate candidates reject the batch. Positional fixture
+helpers are explicitly isolated. See the
+[canonical contract and lifecycle](engineering/EVIDENCE_CONTRACT.md).
+
 `afyaher_knowledge_v2` has faceted `topic`, `source_id`, and
 `approval_status`; full-text `passage`; traceability fields for source title,
 URL, and section; optional publication date; approval timestamp; and content

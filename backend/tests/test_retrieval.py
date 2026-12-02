@@ -15,8 +15,9 @@ from app.schemas.knowledge import (
     SourceRegistry,
 )
 from app.services.chunking import chunk_text
-from app.services.citations import CitationError, resolve_citations
+from app.services.citations import CitationError
 from app.services.knowledge import SYNTHETIC_DIR, load_registry
+from app.services.legacy_citations import resolve_legacy_citations as resolve_citations
 from app.services.retrieval import (
     MAX_LIMIT,
     MAX_QUERY_CHARS,

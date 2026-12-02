@@ -1,5 +1,7 @@
 # AfyaHer Frontend Implementation Status
 
+> **Historical document.** Written 27 Oct 2026; it describes a demo assistant panel and local fixed-answer service that have since been removed. Current state: [audits/RELEASE_AUDIT_V0_1.md](audits/RELEASE_AUDIT_V0_1.md) (2 Dec 2026). Do not rely on this file for what is implemented today.
+
 **Assessment Date:** 27 October 2026  
 **Assessed By:** GitHub Copilot Code Review
 
