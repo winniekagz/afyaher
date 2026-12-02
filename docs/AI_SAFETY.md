@@ -22,6 +22,16 @@ the other initial topics have no source registry. Do not invent content to
 populate the index. Clinical reviewers must establish the real approval and
 permission records before indexing any medical passage.
 
+T-01 (3 Dec 2026) now connects production retrieval to a canonical
+`EvidencePassage` provenance/citation gate. It rejects stale source/approval
+snapshots, unknown or mismatched hash IDs, duplicates and altered text against
+current authoritative records. Index flags cannot grant approval. Legacy
+positional fixtures cannot enter the production resolver without an explicit
+adapter and an eligible approved manifest record. Provenance success still
+means `support_assessment_required`, not claim support or clinical validation.
+The source-version field is a local metadata fingerprint, not an upstream
+publisher revision; see [contract limitations](engineering/EVIDENCE_CONTRACT.md).
+
 This prototype is not clinically validated or ready for public patient use.
 It must not diagnose, assess symptoms, recommend treatment, or perform
 emergency triage. A future answer-generation phase needs independent

@@ -20,9 +20,15 @@ The design uses the existing palette, readable system fonts, responsive navigati
 
 The broader approved architecture is a modular FastAPI monolith with a Next.js UI. PostgreSQL/pgvector, SQLAlchemy/Alembic, hosted model/embedding APIs, RAG, safety screening, and citation validation belong to later milestones. Do not move domain logic into Next.js.
 
-The root `AfyaHer_PRD.docx` and `AfyaHer_Architecture.docx` are now available as
-version-0.1 drafts. Canonical Markdown specifications and the system-design
-document remain missing. The foundation follows approved incremental tasks; it
+The root `AfyaHer_PRD.docx` and `AfyaHer_Architecture.docx` are version-0.1 drafts.
+Working Markdown specifications now live under `docs/`: start at the
+[v0.1 release audit](docs/audits/RELEASE_AUDIT_V0_1.md), then
+[PRD](docs/PRD.md), [architecture](docs/ARCHITECTURE.md),
+[AI pipeline](docs/engineering/AI_PIPELINE.md),
+[clinical safety](docs/clinical/CLINICAL_SAFETY.md),
+[sprint backlog](docs/delivery/SPRINT_BACKLOG.md) and
+[release checklist](docs/quality/RELEASE_CHECKLIST.md). None has had clinical or
+product-owner review. The foundation follows approved incremental tasks; it
 does not claim full implementation or approval of those drafts. See the
 [current-state audit](docs/audits/AFYAHER_CURRENT_STATE_AUDIT.md) and subsequent
 verification reports; older reports describe their own as-of state.
