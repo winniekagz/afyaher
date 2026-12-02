@@ -9,7 +9,7 @@ Implemented from the user's approved six-screen UX brief and plan. The existing 
 | `/` | Original AfyaHer welcome, topic search, three guided pathways, condition cards, trust/privacy explanation |
 | `/conditions` | Searchable library for PCOS, ovarian cysts, and ovarian torsion; clear empty state |
 | `/conditions/[slug]` | Article, native accessible disclosure sections, references, contextual assistant and appointment links |
-| `/ask?topic=pcos` | Topic-aware, explicitly labeled demo; fixed examples, source links, loading, error/retry, limitation responses |
+| `/questions?topic=pcos` | Canonical question page: validated submission to `/api/v1/questions`, loading, error/retry and honest abstention outcomes. `/ask` redirects here, keeping only a recognised topic |
 | `/sources/[sourceId]?topic=pcos` | Publisher, original URL, dates, relevant source context, reuse limitations, and unreviewed AfyaHer status |
 | `/appointment?topic=pcos` | Editable/removable questions, custom additions, 15-question cap, clipboard success/failure feedback |
 | `/dev/status` | Preserved FastAPI connectivity check with loading, success, error, and timeout handling |
@@ -24,7 +24,9 @@ Shared components live under `frontend/components/`: layout/provider, navigation
 - Responsive cards, restrained original line decoration, and Lucide icons; no Flo branding or assets copied.
 - Visible focus, skip link, form labels, semantic landmarks, native disclosure sections, reduced-motion handling, and generous control sizes. This is WCAG-conscious implementation, not a claimed full accessibility certification.
 
-## Demo, safety, and privacy boundaries
+## Safety and privacy boundaries
+
+> Update (28 Nov 2026): the fixed-example demo described below was retired; `/questions` is the only question experience. The rest of this section is retained as historical context.
 
 There is no assistant backend endpoint yet. Suggested examples return fixed editorial paragraphs and their real reference. Arbitrary typed input receives an explicit limitation without a fabricated citation. The demo makes no medical assessment, retrieval, safety decision, or model call. Request/answer types include outcome statuses, and the UI preserves them. A future live adapter must validate runtime responses and render backend safety outcomes faithfully.
 

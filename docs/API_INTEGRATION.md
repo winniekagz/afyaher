@@ -6,10 +6,9 @@ See [verification](API_VALIDATION_VERIFICATION.md) for executed checks.
 
 | User action | Execution | Display and provenance boundary |
 | --- | --- | --- |
-| Select a suggested question | `demoAssistant` reads a fixed local editorial example; no HTTP request | Marked Demo/unreviewed, with a reference for that fixed example. It is not a retrieved/claim-validated citation |
-| Submit typed synthetic text | `apiAssistant` calls `POST /api/v1/education/ask` through `lib/api.ts` | Shows real backend status, text, limitation and exact disclaimer. Current backend always returns `service_unavailable` and no sources |
-| Malformed response or HTTP/network/timeout failure | API boundary rejects; panel catches without displaying raw details | Generic error and retry; original user message appears once, no partial answer/citations |
-| Navigate to another page and back | React provider retains topic-specific messages/drafts in memory | Refresh clears them; no localStorage/sessionStorage or chat backend introduced |
+| Type a question on `/questions` | `submitQuestion` calls `POST /api/v1/questions` through `lib/api.ts` | Shows the real backend outcome with no answer, key points or citations (`grounding: not_established`) |
+| Malformed response or HTTP/network/timeout failure | API boundary rejects; panel catches without displaying raw details | Generic error; the draft stays in the form for retry; no partial answer/citations |
+| Navigate to another page and back | Question drafts are component state and are not retained; appointment drafts live in the React provider | Refresh clears both; no localStorage/sessionStorage or chat backend |
 
 The request still contains only `topic` and `question`; local `exampleIndex` is
 never sent. The existing 500-character textarea cap is unchanged. Backend validation

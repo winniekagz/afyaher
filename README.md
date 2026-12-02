@@ -4,18 +4,17 @@ Private, mobile-first reproductive-health education prototype for adults (18+), 
 
 ## Current frontend prototype
 
-Six connected screen types are implemented: Home (`/`), Condition Library (`/conditions`), Condition Detail (`/conditions/pcos` and the two other topic routes), Ask AfyaHer (`/ask?topic=pcos`), Source Details (`/sources/who-pcos?topic=pcos`), and Appointment Preparation (`/appointment?topic=pcos`). The original FastAPI health check remains at `/dev/status`.
+Six connected screen types are implemented: Home (`/`), Condition Library (`/conditions`), Condition Detail (`/conditions/pcos` and the two other topic routes), Ask AfyaHer (`/questions?topic=pcos`; the retired `/ask` route redirects there), Source Details (`/sources/who-pcos?topic=pcos`), and Appointment Preparation (`/appointment?topic=pcos`). The original FastAPI health check remains at `/dev/status`.
 
-The assistant is a **private prototype, not live AI**. Suggested questions return
-local fixed, unreviewed examples with editorial references. Typed synthetic
-questions are sent to the local FastAPI service; the UI displays its real
-`service_unavailable` status, limitation and disclaimer without substituting a
-demo response. Runtime checks reject malformed or topic/question-mismatched API
-responses. Temporary conversation and appointment drafts survive client navigation
-but clear on refresh; no browser persistence, analytics or provider calls were
-added. Backend privacy controls remain incomplete: request/validation responses can
-echo input, and education responses lack an explicit no-store policy. Use synthetic
-questions only. See the [current API data flow](docs/API_INTEGRATION.md).
+Question answering is a **private prototype, not live AI**. `/questions` is the
+single question experience: it sends the topic and question to
+`POST /api/v1/questions`, which screens the question and returns an honest outcome
+(urgent guidance, out of scope, clarification needed, insufficient evidence or
+service unavailable). There are no approved passages, no generation and no
+citations, so no answer is ever shown. The retired fixed-example demo and the
+`/api/v1/education/ask` client were removed from the frontend; the backend stub
+endpoint remains documented in OpenAPI. Questions and appointment drafts live in
+memory only and clear on refresh. Use synthetic questions only. See the [current API data flow](docs/API_INTEGRATION.md).
 
 The design uses the existing palette, readable system fonts, responsive navigation, original decorative line work, and Lucide icons. Source pages expose publisher dates, context, permissions limitations, and the absence of AfyaHer clinical review. This frontend is an engineering prototype, not a clinically validated production product.
 
