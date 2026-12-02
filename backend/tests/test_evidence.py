@@ -10,8 +10,10 @@ from pydantic import ValidationError
 
 from app.schemas.educational import Topic
 from app.schemas.knowledge import KnowledgeSource, RetrievedPassage, SourceRegistry
-from app.services.evidence import EvidenceResult, EvidenceStatus, assess_provenance
+from app.services.evidence import EvidenceStatus
 from app.services.knowledge import SYNTHETIC_DIR, load_registry
+from app.services.legacy_evidence import LegacyEvidenceResult as EvidenceResult
+from app.services.legacy_evidence import assess_legacy_provenance as assess_provenance
 from app.services.retrieval import load_passage_sets, retrieve
 from tests.test_knowledge import ELIGIBLE, make_source
 

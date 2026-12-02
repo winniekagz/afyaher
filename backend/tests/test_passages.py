@@ -22,7 +22,7 @@ from app.services.chunking import (
     IneligibleSourceError,
     chunk_text,
 )
-from app.services.citations import CitationError, resolve_citations
+from app.services.citations import CitationError
 from app.services.knowledge import (
     SOURCES_DIR,
     SYNTHETIC_DIR,
@@ -31,6 +31,7 @@ from app.services.knowledge import (
     is_eligible_for_production_retrieval,
     load_registry,
 )
+from app.services.legacy_citations import resolve_legacy_citations as resolve_citations
 from scripts.build_passages import main as build_main
 from tests.test_knowledge import ELIGIBLE, make_source
 

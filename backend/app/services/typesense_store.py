@@ -1,8 +1,6 @@
 """Typesense adapter for curated passage indexing and topic-filtered search."""
 
 from collections.abc import Mapping
-from datetime import UTC, date, datetime, time
-from hashlib import sha256
 from typing import Any, Protocol
 
 import typesense
@@ -14,12 +12,23 @@ from typesense.exceptions import (
 
 from app.core.config import Settings
 from app.schemas.educational import Topic
+from app.schemas.evidence import EvidencePassage
 from app.schemas.knowledge import (
     CuratedPassage,
     KnowledgeSource,
     PassageReviewStatus,
 )
-from app.services.knowledge import is_eligible_for_production_retrieval
+from app.services.evidence_passages import (
+    from_approved_passage,
+    from_typesense_hit,
+    to_index_document,
+)
+from app.services.evidence_passages import (
+    passage_content_hash as passage_content_hash,
+)
+from app.services.evidence_passages import (
+    passage_document_id as passage_document_id,
+)
 from app.services.typesense_schema import collection_schema
 
 
@@ -61,28 +70,6 @@ def create_typesense_client(settings: Settings) -> typesense.AsyncClient:
         )
     except (TypeError, ValueError) as exc:
         raise TypesenseUnavailable("Typesense is not configured") from exc
-
-
-def passage_content_hash(passage: str) -> str:
-    return sha256(passage.encode("utf-8")).hexdigest()
-
-
-def passage_document_id(record: CuratedPassage) -> str:
-    content = "\0".join(
-        (
-            record.source_id,
-            record.topic.value,
-            record.section,
-            passage_content_hash(record.passage),
-        )
-    )
-    return f"{record.source_id}-p-{sha256(content.encode('utf-8')).hexdigest()[:24]}"
-
-
-def _epoch(value: date | datetime) -> int:
-    if isinstance(value, date) and not isinstance(value, datetime):
-        value = datetime.combine(value, time.min, tzinfo=UTC)
-    return int(value.timestamp())
 
 
 class TypesenseKnowledgeStore:
@@ -231,28 +218,8 @@ class TypesenseKnowledgeStore:
 def make_index_document(
     record: CuratedPassage, source: KnowledgeSource
 ) -> dict[str, Any]:
-    if record.review_status is not PassageReviewStatus.APPROVED:
-        raise ValueError("Passage is not approved")
-    if record.source_id != source.id or record.topic is not source.topic:
-        raise ValueError("Passage source metadata does not match registry")
-    if not is_eligible_for_production_retrieval(source):
-        raise ValueError("Source is not eligible for production retrieval")
-    assert record.approved_at is not None
-    document: dict[str, Any] = {
-        "id": passage_document_id(record),
-        "topic": record.topic.value,
-        "source_id": source.id,
-        "source_title": source.title,
-        "source_url": str(source.url),
-        "section": record.section,
-        "passage": record.passage,
-        "approved_at": _epoch(record.approved_at),
-        "approval_status": record.review_status.value,
-        "content_hash": passage_content_hash(record.passage),
-    }
-    if record.publication_date is not None:
-        document["publication_date"] = _epoch(record.publication_date)
-    return document
+    """Approved manifest -> canonical passage -> unchanged Typesense v2 document."""
+    return to_index_document(from_approved_passage(record, source), source)
 
 
 def validate_search_hit(
@@ -261,71 +228,13 @@ def validate_search_hit(
     sources: Mapping[str, KnowledgeSource],
     topic: Topic,
     approved_passages: Mapping[str, CuratedPassage],
-) -> dict[str, Any]:
-    """Check indexed provenance again before returning any passage to a caller."""
-    required = {
-        "id",
-        "topic",
-        "source_id",
-        "source_title",
-        "source_url",
-        "section",
-        "passage",
-        "approved_at",
-        "approval_status",
-        "content_hash",
-    }
-    if not required.issubset(document):
-        raise InvalidIndexedPassage("Incomplete indexed passage")
-    if type(document.get("approved_at")) is not int:
-        raise InvalidIndexedPassage("Invalid approval timestamp")
-    if "publication_date" in document and type(document["publication_date"]) is not int:
-        raise InvalidIndexedPassage("Invalid publication date")
-    source_id = document.get("source_id")
-    source = sources.get(source_id) if isinstance(source_id, str) else None
-    approved = document.get("id")
-    approved_passage = (
-        approved_passages.get(approved) if isinstance(approved, str) else None
-    )
-    passage = document.get("passage")
-    section = document.get("section")
-    if (
-        source is None
-        or approved_passage is None
-        or not is_eligible_for_production_retrieval(source)
-        or document.get("topic") != topic.value
-        or source.topic is not topic
-        or approved_passage.source_id != source.id
-        or approved_passage.topic is not topic
-        or approved_passage.review_status is not PassageReviewStatus.APPROVED
-        or approved_passage.section != section
-        or approved_passage.passage != passage
-        or document.get("approved_at") != _epoch(approved_passage.approved_at)
-        or document.get("publication_date")
-        != (
-            _epoch(approved_passage.publication_date)
-            if approved_passage.publication_date is not None
-            else None
-        )
-        or document.get("source_title") != source.title
-        or document.get("source_url") != str(source.url)
-        or document.get("approval_status") != PassageReviewStatus.APPROVED.value
-        or not isinstance(passage, str)
-        or not isinstance(section, str)
-        or document.get("content_hash") != passage_content_hash(passage)
-    ):
-        raise InvalidIndexedPassage("Indexed passage failed provenance validation")
-    if document.get("id") != passage_document_id(approved_passage):
-        raise InvalidIndexedPassage("Indexed passage ID is inconsistent")
-    return {
-        "id": document["id"],
-        "source_id": source.id,
-        "source_title": source.title,
-        "source_url": str(source.url),
-        "topic": topic.value,
-        "section": section,
-        "passage": passage,
-        "publication_date": document.get("publication_date"),
-        "score": score,
-        "content_hash": document["content_hash"],
-    }
+) -> EvidencePassage:
+    """Untrusted Typesense hit -> current canonical snapshot, never API DTO."""
+    try:
+        if not isinstance(document, Mapping) or type(score) is not int or score < 0:
+            raise ValueError("Malformed hit or ranking score")
+        return from_typesense_hit(document, sources, topic, approved_passages)
+    except ValueError:
+        raise InvalidIndexedPassage(
+            "Indexed passage failed provenance validation"
+        ) from None
