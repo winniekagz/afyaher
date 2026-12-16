@@ -18,6 +18,12 @@ Append newest first. Record only what was verified; include the command and resu
   PCOS causes find the right section. Known weak: PCOS symptoms (the review has no
   symptoms section) and fibroids (research-level review).
 - Verified: `uv run --frozen pytest -q` → 672 passed, 2 xfailed; ruff clean.
+- Follow-up: light suffix stemming (diagnosis/diagnosed/diagnostic, remove/removal);
+  periods, cycles, acne, hair growth and bloating count as symptom questions.
+  Library now 157 local passages after adding Ghafari 2025 (PCOS, CC BY) and Mension
+  2024 (fibroids, CC BY-NC-ND) excerpts, without dosing sentences, and trimming
+  the molecular fibroids review to its abstract and epidemiology.
+  `uv run --frozen pytest -q` → 683 passed, 2 xfailed.
 
 ## 16 Dec 2026: development evidence library, step 1 (ADR-01 accepted)
 

@@ -42,6 +42,41 @@ MIN_SHARED_WORDS = 2
 _K1, _B = 1.2, 0.75
 
 
+_SUFFIXES = (
+    "ations",
+    "ation",
+    "ments",
+    "ment",
+    "ings",
+    "ing",
+    "tic",
+    "ed",
+    "es",
+    "is",
+    "al",
+    "s",
+    "e",
+)
+
+
+def stem(word: str) -> str:
+    """Light suffix stripping so diagnosis/diagnosed and remove/removal meet.
+
+    At most two strips; stems shorter than four letters are left alone."""
+    for _ in range(2):
+        for suffix in _SUFFIXES:
+            if word.endswith(suffix) and len(word) - len(suffix) >= 4:
+                word = word[: -len(suffix)]
+                break
+        else:
+            break
+    return word
+
+
+def terms_of(text: str) -> list[str]:
+    return [stem(t) for t in tokenize(text)]
+
+
 class DevLibraryError(RuntimeError):
     """The local development library is missing or unreadable."""
 
@@ -65,7 +100,7 @@ class DevIndex:
     def __init__(self, passages: list[DevPassage]) -> None:
         self.docs: list[_Doc] = []
         for passage in passages:
-            counts = Counter(tokenize(passage.search_text))
+            counts = Counter(terms_of(passage.search_text))
             lowered = normalise(passage.search_text)
             self.docs.append(_Doc(passage, counts, sum(counts.values()), lowered))
         self.frequency = Counter(t for d in self.docs for t in d.counts)
@@ -108,8 +143,8 @@ class DevIndex:
     ) -> list[DevHit]:
         """Rank passages for ``topic``. ``question`` decides relevance;
         ``search_text`` (from question understanding) decides ranking."""
-        terms = set(tokenize(search_text))
-        topic_words = set(TOPIC_SEARCH_TERMS[topic])
+        terms = set(terms_of(search_text))
+        topic_words = {stem(w) for w in TOPIC_SEARCH_TERMS[topic]}
         content = {
             w
             for w in tokenize(normalise(question))

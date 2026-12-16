@@ -242,3 +242,19 @@ def test_personal_fertility_questions_are_personal_advice(text):
 def test_general_fertility_questions_stay_answerable(text):
     request = EducationalRequest(topic="ovarian-torsion", question=text)
     assert screen_question(request) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What counts as irregular periods?",
+        "Is acne common?",
+        "Why does hair growth increase?",
+        "Are long menstrual cycles normal?",
+    ],
+)
+def test_symptom_words_keep_selected_topic_in_scope(text):
+    request = EducationalRequest(topic="pcos", question=text)
+    understanding = understand_question(request)
+    assert understanding.scope_reason is None
+    assert Intent.SYMPTOMS in understanding.intents

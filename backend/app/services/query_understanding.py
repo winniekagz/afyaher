@@ -95,7 +95,8 @@ INTENT_RULES: dict[Intent, tuple[re.Pattern[str], tuple[str, ...]]] = {
         re.compile(
             r"\bsymptom\w*|\bsigns?\b|\bfeel(?:s|ing)?\s+like\b|\bwhat\s+happens\b"
             r"|\bhow\s+(?:do|would|can)\s+(?:you|people|women|someone|one)\s+know\b"
-            r"|\bnotice\w*"
+            r"|\bnotice\w*|\bperiods?\b|\bmenstrua\w*|\bcycles?\b|\bacne\b"
+            r"|\bhair\s+(?:growth|loss)\b|\bhirsut\w*|\bbloat\w*"
         ),
         ("symptoms", "signs"),
     ),

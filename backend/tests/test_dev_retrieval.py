@@ -115,3 +115,27 @@ def test_load_missing_library_fails(tmp_path):
 def test_alias_keys_are_restricted():
     with pytest.raises(ValueError):
         make_source(search_aliases={"a b(": "x"})
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("diagnosis", "diagnosed"),
+        ("diagnostic", "diagnosis"),
+        ("remove", "removal"),
+        ("removing", "removed"),
+        ("treatment", "treat"),
+        ("symptoms", "symptom"),
+    ],
+)
+def test_stem_joins_word_forms(a, b):
+    from app.services.dev_retrieval import stem
+
+    assert stem(a) == stem(b)
+
+
+def test_stem_leaves_short_words_alone():
+    from app.services.dev_retrieval import stem
+
+    assert stem("pcos") == "pcos"
+    assert stem("uses") == "uses"
