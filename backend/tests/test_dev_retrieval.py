@@ -139,3 +139,21 @@ def test_stem_leaves_short_words_alone():
 
     assert stem("pcos") == "pcos"
     assert stem("uses") == "uses"
+
+
+def test_definition_questions_prefer_defining_passages():
+    source = make_source("fictional-fibroid-notes", topics=("uterine-fibroids",))
+    passages = build_passages(
+        source,
+        [
+            (
+                "Overview",
+                "Fibroids appear in many lantern studies and harbour reports.",
+            ),
+            ("Basics", "Uterine fibroids are growths of lantern glass in the harbour."),
+        ],
+    )
+    hits = DevIndex(passages).search(
+        "what are fibroids", "fibroids", "uterine-fibroids", (Intent.DEFINITION,)
+    )
+    assert hits[0].passage.section == "Basics"

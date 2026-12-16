@@ -9,6 +9,7 @@ An empty result means insufficient evidence, never permission to answer anyway.
 
 import json
 import math
+import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,14 +27,21 @@ from app.services.retrieval import tokenize
 
 # Heading fragments (casefolded) that usually hold the answer to each intent.
 SECTION_HINTS: dict[Intent, tuple[str, ...]] = {
-    Intent.DEFINITION: ("introduction", "abstract", "key content", "overview"),
+    Intent.DEFINITION: (
+        "introduction",
+        "abstract",
+        "key content",
+        "overview",
+        "what is",
+        "what are",
+    ),
     Intent.CAUSES: ("etiolog", "aetiolog", "cause", "risk factor", "pathophysiolog"),
     Intent.SYMPTOMS: ("presentation", "symptom", "history and physical", "signs"),
     Intent.DIAGNOSIS: ("evaluation", "diagnos", "ultrasound", "imaging"),
     Intent.TREATMENT: ("treatment", "management", "therap"),
     Intent.COMPLICATIONS: ("complication", "prognosis", "long-term"),
     Intent.FERTILITY: ("fertil", "pregnan", "reproduct"),
-    Intent.PREVALENCE: ("epidemiolog", "prevalen", "incidence"),
+    Intent.PREVALENCE: ("epidemiolog", "prevalen", "incidence", "risk factor"),
     Intent.LIFESTYLE: ("lifestyle", "diet"),
 }
 SECTION_BOOST = 1.6
@@ -154,6 +162,15 @@ class DevIndex:
             and not TOPIC_PATTERNS[topic].fullmatch(w)
         }
         hints = tuple(h for i in intents for h in SECTION_HINTS.get(i, ()))
+        # "X ... is/are ..." within one sentence: a passage that defines the topic.
+        defines = (
+            re.compile(
+                rf"(?:{TOPIC_PATTERNS[topic].pattern})[^.]{{0,60}}?"
+                r"\b(?:is|are|refers to|describes)\b"
+            )
+            if Intent.DEFINITION in intents
+            else None
+        )
 
         hits: list[DevHit] = []
         for doc in self.docs:
@@ -170,6 +187,8 @@ class DevIndex:
             section = doc.passage.section.casefold()
             section_match = any(h in section for h in hints)
             if section_match:
+                score *= SECTION_BOOST
+            if defines is not None and defines.search(doc.lowered):
                 score *= SECTION_BOOST
             hits.append(DevHit(doc.passage, round(score, 4), section_match))
         hits.sort(key=lambda h: (-h.score, h.passage.source_id, h.passage.position))

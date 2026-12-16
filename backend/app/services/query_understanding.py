@@ -130,7 +130,7 @@ INTENT_RULES: dict[Intent, tuple[re.Pattern[str], tuple[str, ...]]] = {
     ),
     Intent.PREVALENCE: (
         re.compile(r"\bcommon\b|\bhow\s+many\b|\bprevalen\w*|\bwho\s+gets\b|\brare\b"),
-        ("common",),
+        ("common", "often", "risk"),
     ),
     Intent.LIFESTYLE: (
         re.compile(
