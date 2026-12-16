@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
 
     payload = {
         "scope": "development_unreviewed",
+        "sources": [s.model_dump(mode="json") for s in manifest.sources],
         "passages": [p.model_dump(mode="json") for p in passages],
     }
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), "utf-8")

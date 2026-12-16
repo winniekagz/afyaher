@@ -157,3 +157,27 @@ def test_definition_questions_prefer_defining_passages():
         "what are fibroids", "fibroids", "uterine-fibroids", (Intent.DEFINITION,)
     )
     assert hits[0].passage.section == "Basics"
+
+
+def _payload(passages, sources):
+    return json.dumps(
+        {
+            "scope": "development_unreviewed",
+            "passages": [p.model_dump(mode="json") for p in passages],
+            "sources": [s.model_dump(mode="json") for s in sources],
+        }
+    )
+
+
+def test_load_keeps_source_metadata(tmp_path):
+    path = tmp_path / "dev_passages.json"
+    path.write_text(_payload(build_passages(TORSION, SECTIONS), [TORSION]), "utf-8")
+    loaded = DevIndex.load(path)
+    assert loaded.sources[TORSION.id].title == "Fictional notes"
+
+
+def test_load_rejects_passage_without_listed_source(tmp_path):
+    path = tmp_path / "dev_passages.json"
+    path.write_text(_payload(build_passages(TORSION, SECTIONS), []), "utf-8")
+    with pytest.raises(DevLibraryError):
+        DevIndex.load(path)

@@ -14,7 +14,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.schemas.dev_evidence import DevPassage
+from app.schemas.dev_evidence import DevPassage, DevSource
 from app.schemas.educational import Topic
 from app.services.query_understanding import (
     QUESTION_WORDS,
@@ -53,6 +53,7 @@ _K1, _B = 1.2, 0.75
 _SUFFIXES = (
     "ations",
     "ation",
+    "ative",
     "ments",
     "ment",
     "ings",
@@ -105,7 +106,10 @@ class _Doc:
 
 
 class DevIndex:
-    def __init__(self, passages: list[DevPassage]) -> None:
+    def __init__(
+        self, passages: list[DevPassage], sources: list[DevSource] | None = None
+    ) -> None:
+        self.sources = {s.id: s for s in sources or []}
         self.docs: list[_Doc] = []
         for passage in passages:
             counts = Counter(terms_of(passage.search_text))
@@ -122,11 +126,15 @@ class DevIndex:
             if payload.get("scope") != "development_unreviewed":
                 raise ValueError("wrong scope")
             passages = [DevPassage.model_validate(p) for p in payload["passages"]]
+            sources = [DevSource.model_validate(s) for s in payload.get("sources", [])]
+            known = {s.id for s in sources}
+            if any(p.source_id not in known for p in passages):
+                raise ValueError("passage without a listed source")
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             raise DevLibraryError(
                 f"Cannot load development library: {error}"
             ) from error
-        return cls(passages)
+        return cls(passages, sources)
 
     def _bm25(self, doc: _Doc, terms: set[str]) -> float:
         n = len(self.docs)

@@ -26,6 +26,12 @@ class DevSourceFormat(StrEnum):
     TEXT = "text"  # plain text; "#" lines are headings, blank lines split paragraphs
 
 
+class SourceAudience(StrEnum):
+    PUBLIC = "public"  # written for patients
+    CLINICIAN = "clinician"  # clinical review or reference
+    RESEARCH = "research"  # research-level review; least suited to lay answers
+
+
 class DevSource(BaseModel):
     """One entry of the local manifest. Licence is recorded as the page states it."""
 
@@ -40,6 +46,7 @@ class DevSource(BaseModel):
     retrieved_on: date
     file: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9._-]+$")]
     format: DevSourceFormat
+    audience: SourceAudience = SourceAudience.CLINICIAN
     exclude_headings: tuple[Text, ...] = ()
     # Abbreviations the source uses, e.g. {"OT": "ovarian torsion"}. Expanded in the
     # search text only; displayed text is never changed. Matched case-sensitively.
