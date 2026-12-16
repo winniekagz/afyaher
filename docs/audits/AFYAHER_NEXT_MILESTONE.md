@@ -1,5 +1,11 @@
 # Recommended next task: a strict, truthful unavailable API journey
 
+> **Superseded (16 Dec 2026).** Historical planning record from 4 Nov 2026. It refers to
+> frontend files that have since been removed (`assistant-panel.tsx`, `lib/services/assistant.ts`)
+> and to a frontend `/education/ask` client that no longer exists. Current state and plan:
+> [docs/README.md](../README.md), [PROGRESS](../delivery/PROGRESS.md) and
+> [DECISION_LOG](../delivery/DECISION_LOG.md). Do not implement from this file.
+
 Status: implementation proposal awaiting audit review and scope approval.
 Date: 4 November 2026. Do not implement as part of Step 7.
 

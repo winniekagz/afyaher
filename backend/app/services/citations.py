@@ -1,67 +1,58 @@
-"""Map cited passage IDs to displayable source references.
+"""Resolve production hash-ID citations from current eligible evidence snapshots.
 
-Citation metadata (title, publisher, URL) always comes from the registry,
-never from model output. A valid mapping proves only that a citation
-refers to a real retrieved passage; it does not prove the passage
-supports the claim.
-
-Resolution always applies the production retrieval policy, so passages
-from synthetic fixtures or non-production sources can never become
-user-facing citations.
+A reference proves provenance only, never medical claim support. Display metadata
+comes from the authoritative registry. Legacy positional fixtures have an explicit
+separate interface in legacy_citations and cannot enter this production resolver.
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
-from app.schemas.educational import SourceReference
-from app.schemas.knowledge import SourcePassage, SourceRegistry
-from app.services.knowledge import is_eligible_for_production_retrieval
+from app.schemas.educational import SourceReference, Topic
+from app.schemas.evidence import EvidencePassage
+from app.schemas.knowledge import CuratedPassage, KnowledgeSource
+from app.services.evidence_passages import validate_evidence_passage
 
 
 class CitationError(ValueError):
-    """Raised when a citation cannot be mapped to an eligible retrieved passage."""
+    """A citation cannot be traced to current eligible retrieved evidence."""
 
 
 def resolve_citations(
     cited_passage_ids: Iterable[str],
-    retrieved: Iterable[SourcePassage],
-    registry: SourceRegistry,
+    retrieved: Iterable[EvidencePassage],
+    sources: Mapping[str, KnowledgeSource],
+    approved_passages: Mapping[str, CuratedPassage],
+    *,
+    topic: Topic,
 ) -> list[SourceReference]:
-    """Return unique source references in first-cited order.
+    """Validate the whole eligible set, then resolve IDs in first-cited order.
 
-    Raises CitationError if any cited ID was not retrieved, or if its
-    source is missing from the registry or not eligible for production
-    retrieval.
+    Caller supplies current authoritative records, not index flags or metadata.
+    A changed/revoked approval or registry snapshot invalidates stale evidence.
+    Never infer a source by parsing or repairing an unknown passage identifier.
     """
-    passages: dict[str, SourcePassage] = {}
+    passages: dict[str, EvidencePassage] = {}
     for passage in retrieved:
-        if passage.id in passages:
-            raise CitationError(f"Duplicate retrieved passage ID '{passage.id}'")
-        passages[passage.id] = passage
-    sources = {s.id: s for s in registry.sources}
+        if not isinstance(passage, EvidencePassage):
+            raise CitationError("Production citations require EvidencePassage records")
+        try:
+            checked = validate_evidence_passage(
+                passage, sources, approved_passages, topic
+            )
+        except ValueError:
+            raise CitationError(
+                "Retrieved passage failed current provenance checks"
+            ) from None
+        if checked.id in passages:
+            raise CitationError("Duplicate retrieved passage ID")
+        passages[checked.id] = checked
 
     references: dict[str, SourceReference] = {}
     for passage_id in cited_passage_ids:
-        passage = passages.get(passage_id)
-        if passage is None:
-            raise CitationError(f"Cited passage '{passage_id}' was not retrieved")
-        source = sources.get(passage.source_id)
-        if source is None:
-            raise CitationError(
-                f"Passage '{passage_id}' references unknown source "
-                f"'{passage.source_id}'"
-            )
-        if not is_eligible_for_production_retrieval(source):
-            raise CitationError(
-                f"Passage '{passage_id}' comes from ineligible source '{source.id}' "
-                "(not eligible for production retrieval)"
-            )
-        if (
-            passage.topic is not source.topic
-            or passage.id != f"{source.id}-p{passage.position}"
-        ):
-            raise CitationError(
-                f"Passage '{passage_id}' has inconsistent source metadata"
-            )
+        if not isinstance(passage_id, str) or passage_id not in passages:
+            raise CitationError("Cited passage was not retrieved in the eligible set")
+        passage = passages[passage_id]
+        source = sources[passage.source_id]
         if source.id not in references:
             references[source.id] = SourceReference(
                 id=source.id,

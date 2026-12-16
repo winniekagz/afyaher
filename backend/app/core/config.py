@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,3 +18,9 @@ class Settings(BaseSettings):
     typesense_api_key: str = ""
     typesense_collection: str = "afyaher_knowledge_v2"
     typesense_timeout_seconds: int = 3
+    # ADR-01: private local development only. Answers built from unreviewed
+    # sources in backend/.local/ are labelled development_unreviewed.
+    dev_evidence_enabled: bool = False
+    dev_passages_path: Path = (
+        Path(__file__).resolve().parents[2] / ".local" / "dev_passages.json"
+    )

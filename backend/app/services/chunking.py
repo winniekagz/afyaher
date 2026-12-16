@@ -65,6 +65,16 @@ def _split_long(paragraph: str, max_chars: int) -> list[str]:
     return pieces
 
 
+def split_paragraph(paragraph: str, max_chars: int = DEFAULT_MAX_CHARS) -> list[str]:
+    """Normalise whitespace and split one paragraph into pieces <= max_chars."""
+    normalised = " ".join(paragraph.split())
+    if not normalised:
+        return []
+    if len(normalised) <= max_chars:
+        return [normalised]
+    return _split_long(normalised, max_chars)
+
+
 def chunk_text(
     source: KnowledgeSource, text: str, max_chars: int = DEFAULT_MAX_CHARS
 ) -> list[SourcePassage]:

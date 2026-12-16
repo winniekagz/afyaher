@@ -1,0 +1,286 @@
+# Progress
+
+Append newest first. Record only what was verified; include the command and result.
+
+## 16 Dec 2026: development answers on /questions (ADR-01, local flag)
+
+- `app/services/dev_answers.py`: extractive answer builder. Picks up to 4 exact
+  sentences (≤2 per passage) from development passages; never rewords. Skips
+  sentences with doses, dangling connectives ("However, …"), review meta-commentary
+  and unresolved pronouns. Public-audience sources rank above clinician, clinician
+  above research (an editorial choice, not a quality judgement). Returns
+  `AnswerResponse` with `grounding=development_unreviewed`, every citation
+  `not_reviewed`, `approved_at` null; below a minimum score → insufficient evidence.
+- `DEV_EVIDENCE_ENABLED` (default **false**) and `DEV_PASSAGES_PATH` settings. Only
+  when on, and only when a topic has no approved evidence, does `POST /api/v1/questions`
+  use the local library. Safety screen still runs first. A missing or broken library
+  → 503 `service_unavailable`. Questions are not logged or stored.
+- Route `response_model` is now `AnswerResponse | QuestionResponse`; OpenAPI regenerated.
+  Out-of-scope / clarify messages now name uterine fibroids.
+- Verified: `uv run --frozen pytest -q` → 707 passed, 2 xfailed; ruff clean.
+  Tests use fictional text in temporary folders only.
+- Real-library spot check (local server with the flag on): PCOS causes, torsion
+  definition, fibroids/cancer and cyst/cancer questions all answer with cited exact
+  sentences. Known weak: the cyst/cancer answer leads with a prognosis sentence;
+  torsion definition includes side-of-body facts; PCOS treatment is generic.
+- Not done: frontend does not yet render `answered` responses (next).
+
+## 16 Dec 2026: development library search and personal fertility rule
+
+- Library (local, ignored): torsion now from Bailey et al. 2025 (CC BY, pasted text,
+  plain-text format); cysts from StatPearls (CC BY-NC-ND, saved from a browser);
+  210 passages. Per-source `search_aliases` expand abbreviations (OT, UO) in
+  search text only.
+- `app/services/dev_retrieval.py`: in-memory BM25; the user's own words weigh double;
+  sections whose heading fits the question type are boosted ×1.6; a passage counts
+  only if it is about the selected condition or shares ≥2 content words. Deviates
+  from ADR-01's "separate Typesense collection": 210 passages need no service.
+- Safety: personal fertility questions ("can I still have children", "my chances",
+  "can I conceive") are now `personal_advice`; general ones still pass.
+- Spot checks on the local library: torsion definition, symptoms, fertility and
+  PCOS causes find the right section. Known weak: PCOS symptoms (the review has no
+  symptoms section) and fibroids (research-level review).
+- Verified: `uv run --frozen pytest -q` → 672 passed, 2 xfailed; ruff clean.
+- Follow-up: light suffix stemming (diagnosis/diagnosed/diagnostic, remove/removal);
+  periods, cycles, acne, hair growth and bloating count as symptom questions.
+  Library now 157 local passages after adding Ghafari 2025 (PCOS, CC BY) and Mension
+  2024 (fibroids, CC BY-NC-ND) excerpts, without dosing sentences, and trimming
+  the molecular fibroids review to its abstract and epidemiology.
+  `uv run --frozen pytest -q` → 683 passed, 2 xfailed.
+
+## 16 Dec 2026: development evidence library, step 1 (ADR-01 accepted)
+
+- Owner approved ADR-01 (now A-21). `backend/.local/` is git-ignored; nothing in it is committed.
+- Added `app/schemas/dev_evidence.py` (`DevSource`, `DevSourceManifest`, `DevPassage`;
+  no approval fields; scope fixed to `development_unreviewed`),
+  `app/services/dev_sources.py` (BioC JSON and saved-HTML parsing by heading path,
+  standard and per-source heading exclusions, same-section packing, text-hash IDs),
+  `scripts/build_dev_passages.py`, and `chunking.split_paragraph`.
+- Local library: three PMC open-access articles fetched through the NCBI BioC API
+  (PCOS review, CC BY; one-ovary review, CC BY-NC-ND; fibroids review, CC BY-NC-ND).
+  Experimental-therapy and future-perspective sections excluded. 166 passages built
+  locally. The two NCBI Bookshelf pages (cysts, torsion) block automated access and
+  must be saved from a browser.
+- Verified: `uv run --frozen pytest -q` → 651 passed, 2 xfailed; tests use fictional text only.
+- Not yet: search index for these passages, answer composer, API wiring, frontend.
+
+## 16 Dec 2026: uterine fibroids topic (backend)
+
+- Owner decision A-20: fibroids are a supported topic, `uterine-fibroids`.
+- Backend: `Topic.UTERINE_FIBROIDS`; question understanding recognises fibroid(s),
+  the "fibriod" misspelling, myoma, leiomyoma and myomata; fibroids removed from the
+  out-of-scope list; search terms "uterine fibroids". OpenAPI regenerated.
+- Safety: a **provisional, unreviewed** urgent rule for bleeding plus blood-loss signs
+  (fainting, dizziness, light-headed, collapse, soaking). It closes the documented
+  gap "heavy bleeding and fainting"; its strict-xfail became a passing test. Bleeding
+  alone is not urgent under this rule. The urgent message now also names very heavy
+  bleeding with dizziness or fainting. Needs clinical review (T-06).
+- Verified: `uv run --frozen pytest -q` → 631 passed, 2 xfailed; `ruff check .` clean.
+- Not done: the frontend topic list, condition page and question catalogue have no
+  fibroids entry yet. That needs a short summary taken from a chosen public source.
+  No evidence passages exist for fibroids, so questions abstain like the other topics.
+
+## 16 Dec 2026: M4 answered response contract (T-02, schema only)
+
+- Added `AnswerResponse`, `AnswerKeyPoint`, `AnswerCitation`, `AnswerGrounding` and
+  `AnswerReason` to `backend/app/schemas/questions.py`. Validators enforce:
+  every key point cites 1–6 unique passages; every cited passage is listed and
+  every listed citation is used; citation IDs are unique; reason matches grounding;
+  `extractive_verified` only with approved and dated citations; `development_unreviewed`
+  only with no approved citations; `rejected` is never allowed; the disclaimer is fixed;
+  `extra=forbid`; the response is frozen.
+- **Nothing returns it yet.** The route still uses `QuestionResponse` (non-answers only),
+  and the OpenAPI document is unchanged. Exposure is deferred to T-05 (backlog note).
+- Verified: `uv run --frozen pytest -q tests/test_answer_contract.py` → 28 passed;
+  `uv run --frozen pytest -q` → 621 passed, 3 xfailed; `ruff check .` clean.
+- Frontend `lib/answer/contract.ts` is not yet aligned with the development
+  grounding; that change belongs in the frontend repo when T-05 exposes answers.
+
+## 16 Dec 2026: M3 search with understood text (T-23a)
+
+- `evals/compare_queries.py` measured query modes × Typesense token-dropping on
+  the synthetic set; results committed in `evals/results/query_grid_synthetic_v1.json`.
+  Typesense 30.2 rejects plain `drop_tokens_mode: both` (400); `both:N` is accepted.
+
+  | Typesense | query | recall@5 | paraphrase recall@5 | no-answer accuracy |
+  | --- | --- | --- | --- | --- |
+  | right_to_left (default) | raw (previous production) | 0.16 | 0.11 | 0.14 |
+  | right_to_left | content words | 0.52 | 0.33 | 0.29 |
+  | right_to_left | content + question-kind words | 0.52 | 0.33 | 0.43 |
+  | left_to_right | content | 0.64 | 0.11 | 0.29 |
+
+  In-process keyword retriever: unchanged in every mode (0.80 / 0.44 / 0.00).
+- **Adopted:** `/questions` now searches with `understand_question().search_text`
+  (falls back to the question if empty); Typesense settings unchanged. It improves
+  every measured metric over raw questions. Not adopted: `left_to_right` (higher
+  recall, worse paraphrase recall). The no-answer gain from question-kind words is
+  likely an artefact of words that never match this non-medical corpus; topic
+  words added for unnamed conditions are **not measured** until a development
+  medical corpus exists (Phase 5).
+- Verified: `uv run --frozen pytest -q` **593 passed, 3 xfailed**; ruff clean.
+
+## 16 Dec 2026: M2 question understanding (branch `m1-retrieval-eval`)
+
+Owner request: "what causes" with PCOS selected was rejected as out of scope;
+handle the different ways users ask.
+
+- New `app/services/query_understanding.py`: condition names, variants and common
+  misspellings (PCOD, polycystic ovaries, cist, tortion, twisted ovary…); the
+  selected topic is the subject when the question names no condition but asks
+  something substantive or refers to "it/this condition"; other named conditions
+  (diabetes, endometriosis…) stay out of scope; references to earlier messages
+  ("explain that more") still ask for clarification. Detects question kinds
+  (causes, symptoms, diagnosis, treatment, complications, fertility, prevalence,
+  lifestyle, definition) and builds a search text (not yet used; M3 measures it).
+- `question_safety.screen_question`: urgent and personal-advice rules unchanged and
+  still first; only the final scope step now uses the understanding module.
+  The 3 strict expected-failure safety gaps are unchanged.
+- Verified: `uv run --frozen pytest -q` **589 passed, 3 xfailed** (54 new tests);
+  ruff clean. Live on the dev server: "what causes" (PCOS) →
+  `insufficient_evidence/no_approved_evidence` (was `out_of_scope`); "What is
+  diabetes?" → `out_of_scope`; "Could you explain that more?" → `clarification_needed`.
+- No API schema change. English only (D-07 still open).
+
+## 16 Dec 2026: follow-up checks
+
+- **CI checkout failures (PR #14):** both jobs failed in `actions/checkout`
+  (frontend exit 128, backend exit 1) before any build/test. Cause: the
+  `winniekagz/frontend` repository is private (anonymous `git ls-remote` asks for
+  credentials) and `FRONTEND_READ_TOKEN` is not configured; the backend job also
+  used `submodules: true`, which never uses that secret. Fixed the backend job to
+  read the recorded revision and sparse-check out `lib/content` with the same
+  token. **Owner action:** add the `FRONTEND_READ_TOKEN` secret (docs/CI.md §2).
+- Owner pushed frontend `sprint/product-readiness`; `a685911` is now on
+  `origin/sprint/product-readiness`, so CI can check out the recorded revision.
+  `t-01-evidence-contract` and `m1-retrieval-eval` are also on the remote.
+- Owner reproduced M1 locally: 47 eval tests passed; keyword and Typesense reports
+  matched the committed baselines exactly.
+- Local builds verified: `npm run build`, backend and frontend Docker images.
+- Typesense failure pattern explained (for T-23a): questions starting with "How"
+  all returned the one passage containing "how"; all-token matching with
+  right-to-left token dropping keeps only the leading question words.
+
+## 16 Dec 2026: M1 retrieval evaluation baseline (branch `m1-retrieval-eval`)
+
+Addresses F-16 (partly), T-07 (retrieval part), T-23 (synthetic baseline), ADR-09.
+
+- Added `backend/evals/`: synthetic non-medical dataset `synthetic_v1` (40 passages,
+  4 sources, 32 questions: 12 keyword, 4 near-duplicate, 9 paraphrase, 7 no-answer),
+  loader that refuses non-synthetic or production-eligible sources, pure metrics
+  (recall@k, MRR, answerable-empty rate, no-answer accuracy), keyword and Typesense
+  adapters, CLI runner, committed baselines. See [evals/README](../../backend/evals/README.md).
+- App change: `TEXT_QUERY_BY` constant in `typesense_store.py` (production behaviour
+  unchanged; shared with the evaluation adapter so they cannot drift).
+- Typesense evaluation used an isolated `afyaher_eval_synthetic_v1` collection on
+  the local server (version 30.2); the guard refuses the production collection.
+- **Measured (actual runs):**
+
+  | Retriever | recall@1 | recall@5 | MRR | paraphrase recall@5 | no-answer accuracy |
+  | --- | --- | --- | --- | --- | --- |
+  | keyword (`retrieval.py`) | 0.600 | 0.800 | 0.690 | 0.444 | 0.000 |
+  | Typesense, production query settings | 0.160 | 0.160 | 0.160 | 0.111 | 0.143 |
+
+- **Finding (new, affects `/questions` once passages exist):** with production
+  settings Typesense performs much worse than the keyword scorer on
+  natural-language questions (all-token matching with right-to-left token dropping).
+  Verified directly: the full question misses the right passage; `ferry Port Ansel`
+  finds it. Tracked under T-23. Not changed in this milestone.
+- Commands from `backend/`:
+
+  | Command | Result |
+  | --- | --- |
+  | `uv run --frozen python -m evals.run_retrieval --retriever keyword` | report written; table above |
+  | `uv run --frozen python -m evals.run_retrieval --retriever typesense` | report written; table above |
+  | `uv run --frozen pytest -q` | **535 passed, 3 xfailed**, 1 existing warning (47 new tests) |
+  | `uv run --frozen ruff check .` / `ruff format --check .` | all checks passed / 63 files formatted |
+
+- Not done: Typesense baseline is not CI-checked (needs a server); no medical data;
+  no embeddings or Ollama. Learning notes: [ENGINEERING_NOTES](../learning/ENGINEERING_NOTES.md).
+
+## 16 Dec 2026: Phase 0 repository readiness (branch `m1-retrieval-eval`)
+
+- **Frontend submodule:** the root points at frontend `a685911`, on
+  `sprint/product-readiness`, which is **2 commits ahead of its remote** (`60dc6e5`
+  low-bandwidth e2e tests; `a685911` mobile header reflow, accessibility and
+  answer-contract docs). Their working tree is clean. Until they are pushed, fresh clones and CI cannot
+  check out the recorded revision. **Push needs owner authorisation** (not done).
+- **T-02:** not present on any local or remote root branch (`git ls-remote`, all-ref
+  log search) and still `max_length=0` in `schemas/questions.py`. The owner reports
+  work on another device. **Phase 2 is blocked until it is pushed or confirmed absent.**
+  The frontend has only a mirror validator (`lib/answer/contract.ts`).
+- **T-01:** `t-01-evidence-contract` is 6 commits ahead of `main`, 0 behind;
+  `git merge-tree` reports a clean merge (fast-forward). Not merged (owner action).
+- Docs: added the [index](../README.md) of canonical vs historical documents,
+  superseded banners on the four 4 Nov 2026 audit documents, ADR-01…ADR-10 in the
+  decision log (ADR-09 accepted for M1 by owner instruction; others proposed), and
+  the proposed v2 section in ARCHITECTURE.md.
+
+## 3 Dec 2026: T-01 canonical evidence/citation contract
+
+- Implemented on branch `t-01-evidence-contract`, preserving the user's existing
+  audit/documentation changes. Unrelated concurrent frontend changes were not
+  edited or included in this backend task.
+- **F-03 resolved:** frozen `EvidencePassage` and nested approval provenance;
+  explicit manifest/index/legacy adapters; production hash-ID citation resolver;
+  whole-batch provenance gate called by the actual search path before API
+  projection. Current registry and approval-record fingerprints invalidate stale
+  internal snapshots. Typesense v2 fields and ID algorithm are unchanged.
+- Kept legacy positional fixture tooling under explicit `legacy_*` helpers.
+  Legacy tests changed imports only; all existing assertions remain. Production
+  paths cannot treat those records as approved canonical evidence implicitly.
+- Added 70 regression/integration cases, including an actual
+  `TypesenseKnowledgeStore` -> canonical adapter -> provenance/citation boundary
+  and an in-process API test. SDK transport is mocked, with fictional metadata
+  and non-medical text; no live search engine or clinical content was validated.
+- Actual commands from `backend/`:
+
+  | Command | Result |
+  | --- | --- |
+  | `uv run --frozen pytest tests/test_evidence_contract.py -q` | Initial focused run: 70 passed. Defensive-serialization warnings found here were eliminated before final verification. |
+  | `uv run --frozen pytest -q` | Final: **488 passed, 3 xfailed, 1 warning in 5.46s**. The 3 strict expected failures document existing safety gaps; the warning is the existing FastAPI/Starlette httpx deprecation. |
+  | `uv run --frozen ruff check .` | All checks passed. |
+  | `uv run --frozen ruff format --check .` | 55 files already formatted. |
+
+  `git diff --check` from the repository root also passed. Checks ran outside the
+  filesystem sandbox where needed for uv/cache and FastAPI test facilities.
+- Intermediate full-suite run: 486 passed, 3 xfailed, **2 failed** because adding
+  a public DTO docstring changed generated OpenAPI descriptions. Converted it to
+  a code comment; both schema/reproducibility tests pass in the final run.
+  The checked-in OpenAPI file and public contracts were not changed.
+- No source/passage approval, registry data, manifest content, dependency, LLM,
+  streaming, database migration or deployment change. `/questions` still cannot
+  emit `answered`, key points or citations. Valid provenance still requires
+  independent support assessment. Source version is a local registry fingerprint,
+  not a publisher revision or full-source content snapshot.
+- Updated architecture/system design, AI pipeline/safety, API contract notes,
+  clinical hazard control H-5, decision A-08, T-01 backlog status and the release
+  audit's remediation note. Lifecycle and tradeoffs:
+  [EVIDENCE_CONTRACT.md](../engineering/EVIDENCE_CONTRACT.md).
+- Outstanding: F-01/F-02/F-04/F-05/F-16 and the other release gates remain open.
+  Next engineering task is T-02 (answered response invariants), with generation
+  disabled; the human permission/review/access decisions remain critical.
+
+## 2 Dec 2026: release audit
+
+- Audited the repository at root `33c5f84` / frontend `959bada` (both clean).
+- Verified: backend 418 passed + 3 strict xfail, ruff clean, `uv audit` clean; frontend 91 unit tests, typecheck, prettier, build, `npm audit --omit=dev` clean; Playwright 30/30 on a production build (6/30 failed on the dev server, not root-caused); `npm run lint` exits 1 only because of a stale generated directory.
+- Key finding: **no approved evidence and no answer path**; passage/citation contract not unified; known urgent-screen false negatives; no reviewer.
+- Added: `docs/PRD.md`, `docs/product/USER_FLOWS.md`, `docs/engineering/{API_CONTRACTS,AI_PIPELINE}.md`, `docs/clinical/{CLINICAL_SAFETY,SOURCE_APPROVAL}.md`, `docs/quality/{AI_EVALUATIONS,RELEASE_CHECKLIST}.md`, `docs/delivery/{SPRINT_BACKLOG,AGENT_OWNERSHIP,DECISION_LOG,PROGRESS}.md`, `docs/audits/RELEASE_AUDIT_V0_1.md`; updated `docs/ARCHITECTURE.md`; bannered two outdated docs.
+- No application code, dependency, schema or deployment changed. Nothing deployed.
+
+## Earlier milestones (from git history; see their verification docs)
+
+| Commit | Milestone |
+| --- | --- |
+| `33c5f84` | Question catalogue validation + frontend revision |
+| `e8959c1` | Educational question API with safety screening |
+| `1f9fa67` | Provenance-checked Typesense retrieval + source catalogue API |
+| `93f9446` | PCOS source research + synthetic retrieval experiment |
+| `152073a` | CI for backend/frontend |
+| `a6522bb` | Evidence safeguards, audits, Swagger docs |
+| `8cf9762` | Initial MVP setup |
+
+## Next
+
+T-02 (answered response invariants), T-04 (claim-support validation), and the
+human critical path T-25/T-26/T-27. T-01 alone enables no medical answers.

@@ -87,6 +87,14 @@ The next milestone is source rights/review evidence and versioned acquisition fo
 one source, followed by passage-level relevance evaluation. Claim-support
 assessment and answer generation remain separate, unimplemented milestones.
 
+## Manual knowledge-base planning references
+
+The [strict unavailable API journey proposal](../audits/AFYAHER_NEXT_MILESTONE.md)
+is an implementation milestone, not source content or clinical evidence. It must
+not be ingested as an educational passage or treated as review/approval metadata.
+It remains a planning reference while source rights, clinical review and versioned
+acquisition are completed separately.
+
 Canonical `docs/PRD.md`, `docs/ARCHITECTURE.md` and `docs/SYSTEM_DESIGN.md` remain
 missing. Root Word drafts are available; they do not replace an approved system
 design. Source specifications are still needed for those canonical documents.

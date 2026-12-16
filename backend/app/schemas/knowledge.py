@@ -152,6 +152,11 @@ MAX_PASSAGE_CHARS = 4000
 
 
 class SourcePassage(BaseModel):
+    """Legacy positional chunk/fixture record, never production citation evidence.
+
+    Explicit approval-aware conversion lives in services.evidence_passages.
+    """
+
     model_config = ConfigDict(extra="forbid")
 
     id: SourceId
@@ -215,6 +220,8 @@ class CuratedPassage(BaseModel):
 
     Source-level permission and clinical review are checked separately before
     indexing. Merely registering a source never approves its passages.
+    This is a manifest input record; EvidencePassage is the internal retrieved
+    representation. No approval is inferred from index metadata.
     """
 
     model_config = ConfigDict(extra="forbid")

@@ -4,7 +4,7 @@
 
 | Repository / workflow | Checks |
 | --- | --- |
-| Root `.github/workflows/backend.yml` | Locked uv/Python 3.13 setup; Ruff lint/format, pytest including Swagger schema drift, backend Docker build, `uv audit --locked` |
+| Root `.github/workflows/backend.yml` | Sparse checkout of the Git-linked frontend revision's `lib/content` (question catalogue) with the same read token; locked uv/Python 3.13 setup; Ruff lint/format, pytest including Swagger schema drift, backend Docker build, `uv audit --locked` |
 | Root `.github/workflows/frontend.yml` | Exact Git-linked frontend checkout; Node 22/npm lock install; ESLint/Prettier/TypeScript/Vitest, production and Docker builds, matching Chromium installation, backend-connected Playwright, npm high/critical audit |
 | Frontend `.github/workflows/ci.yml` | Standalone frontend lint/format/type/unit/build/Docker/audit; no backend assumed in a frontend-only clone |
 

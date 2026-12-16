@@ -25,6 +25,7 @@ class Topic(StrEnum):
     PCOS = "pcos"
     OVARIAN_CYSTS = "ovarian-cysts"
     OVARIAN_TORSION = "ovarian-torsion"
+    UTERINE_FIBROIDS = "uterine-fibroids"
 
 
 class EducationalRequest(BaseModel):

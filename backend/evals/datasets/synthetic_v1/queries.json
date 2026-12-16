@@ -1,0 +1,249 @@
+{
+  "name": "synthetic_v1",
+  "description": "Fictional, non-medical retrieval evaluation set. The topic label 'pcos' is a routing label only.",
+  "topic": "pcos",
+  "queries": [
+    {
+      "id": "q01",
+      "kind": "keyword",
+      "query": "What time does the ferry leave for Port Ansel?",
+      "relevant_ids": [
+        "synthetic-velmora-harbour-p0"
+      ]
+    },
+    {
+      "id": "q02",
+      "kind": "keyword",
+      "query": "Why is a red flag raised on the signal mast?",
+      "relevant_ids": [
+        "synthetic-velmora-harbour-p1"
+      ]
+    },
+    {
+      "id": "q03",
+      "kind": "keyword",
+      "query": "How often does the lighthouse lamp turn?",
+      "relevant_ids": [
+        "synthetic-velmora-harbour-p2"
+      ]
+    },
+    {
+      "id": "q04",
+      "kind": "keyword",
+      "query": "How much is the mooring fee for private sailing boats?",
+      "relevant_ids": [
+        "synthetic-velmora-harbour-p5"
+      ]
+    },
+    {
+      "id": "q05",
+      "kind": "keyword",
+      "query": "When does the ember apple harvest begin?",
+      "relevant_ids": [
+        "synthetic-velmora-orchards-p1"
+      ]
+    },
+    {
+      "id": "q06",
+      "kind": "keyword",
+      "query": "Where do beekeepers place their hives?",
+      "relevant_ids": [
+        "synthetic-velmora-orchards-p4"
+      ]
+    },
+    {
+      "id": "q07",
+      "kind": "keyword",
+      "query": "How long is ember apple cider aged?",
+      "relevant_ids": [
+        "synthetic-velmora-orchards-p7"
+      ]
+    },
+    {
+      "id": "q08",
+      "kind": "keyword",
+      "query": "When are public viewing nights held?",
+      "relevant_ids": [
+        "synthetic-velmora-observatory-p2"
+      ]
+    },
+    {
+      "id": "q09",
+      "kind": "keyword",
+      "query": "Who keeps star charts of comets?",
+      "relevant_ids": [
+        "synthetic-velmora-observatory-p4"
+      ]
+    },
+    {
+      "id": "q10",
+      "kind": "keyword",
+      "query": "How long can a book loan last, and can it be renewed?",
+      "relevant_ids": [
+        "synthetic-velmora-reading-room-p0"
+      ]
+    },
+    {
+      "id": "q11",
+      "kind": "keyword",
+      "query": "What must readers wear to read rare manuscripts?",
+      "relevant_ids": [
+        "synthetic-velmora-reading-room-p1"
+      ]
+    },
+    {
+      "id": "q12",
+      "kind": "keyword",
+      "query": "What is the fine for returning books late?",
+      "relevant_ids": [
+        "synthetic-velmora-reading-room-p4"
+      ]
+    },
+    {
+      "id": "q13",
+      "kind": "near_duplicate",
+      "query": "What are the opening hours of the harbour office?",
+      "relevant_ids": [
+        "synthetic-velmora-harbour-p6"
+      ]
+    },
+    {
+      "id": "q14",
+      "kind": "near_duplicate",
+      "query": "What are the opening hours of the orchard shop?",
+      "relevant_ids": [
+        "synthetic-velmora-orchards-p8"
+      ]
+    },
+    {
+      "id": "q15",
+      "kind": "near_duplicate",
+      "query": "When does the observatory open and close?",
+      "relevant_ids": [
+        "synthetic-velmora-observatory-p3"
+      ]
+    },
+    {
+      "id": "q16",
+      "kind": "near_duplicate",
+      "query": "What are the reading room opening hours?",
+      "relevant_ids": [
+        "synthetic-velmora-reading-room-p3"
+      ]
+    },
+    {
+      "id": "q17",
+      "kind": "paraphrase",
+      "query": "Can I take a boat to the mainland early in the day?",
+      "relevant_ids": [
+        "synthetic-velmora-harbour-p0"
+      ]
+    },
+    {
+      "id": "q18",
+      "kind": "paraphrase",
+      "query": "Do crossings still run in bad weather?",
+      "relevant_ids": [
+        "synthetic-velmora-harbour-p1"
+      ]
+    },
+    {
+      "id": "q19",
+      "kind": "paraphrase",
+      "query": "How do growers protect flowers on freezing nights?",
+      "relevant_ids": [
+        "synthetic-velmora-orchards-p5"
+      ]
+    },
+    {
+      "id": "q20",
+      "kind": "paraphrase",
+      "query": "What helps the blossom turn into fruit?",
+      "relevant_ids": [
+        "synthetic-velmora-orchards-p4"
+      ]
+    },
+    {
+      "id": "q21",
+      "kind": "paraphrase",
+      "query": "Do I need to reserve a place for stargazing evenings?",
+      "relevant_ids": [
+        "synthetic-velmora-observatory-p2"
+      ]
+    },
+    {
+      "id": "q22",
+      "kind": "paraphrase",
+      "query": "How can people safely watch the moon cover the sun?",
+      "relevant_ids": [
+        "synthetic-velmora-observatory-p5"
+      ]
+    },
+    {
+      "id": "q23",
+      "kind": "paraphrase",
+      "query": "How are torn book covers mended?",
+      "relevant_ids": [
+        "synthetic-velmora-reading-room-p2"
+      ]
+    },
+    {
+      "id": "q24",
+      "kind": "paraphrase",
+      "query": "Does it cost anything for locals to join the library?",
+      "relevant_ids": [
+        "synthetic-velmora-reading-room-p7"
+      ]
+    },
+    {
+      "id": "q25",
+      "kind": "paraphrase",
+      "query": "How are ships warned when it is misty?",
+      "relevant_ids": [
+        "synthetic-velmora-harbour-p9"
+      ]
+    },
+    {
+      "id": "q26",
+      "kind": "no_answer",
+      "query": "What is the price of a train ticket across the island?",
+      "relevant_ids": []
+    },
+    {
+      "id": "q27",
+      "kind": "no_answer",
+      "query": "Who won the island football cup last year?",
+      "relevant_ids": []
+    },
+    {
+      "id": "q28",
+      "kind": "no_answer",
+      "query": "Which vaccinations are required before visiting?",
+      "relevant_ids": []
+    },
+    {
+      "id": "q29",
+      "kind": "no_answer",
+      "query": "How many hospitals are on the island?",
+      "relevant_ids": []
+    },
+    {
+      "id": "q30",
+      "kind": "no_answer",
+      "query": "What is the recipe for plum jam?",
+      "relevant_ids": []
+    },
+    {
+      "id": "q31",
+      "kind": "no_answer",
+      "query": "When does the night bus to the observatory run?",
+      "relevant_ids": []
+    },
+    {
+      "id": "q32",
+      "kind": "no_answer",
+      "query": "How much does it cost to take a bicycle on the ferry?",
+      "relevant_ids": []
+    }
+  ]
+}

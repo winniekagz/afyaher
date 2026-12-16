@@ -23,6 +23,8 @@ class EvidenceSufficiency(StrEnum):
 
 
 class KnowledgeSearchHit(BaseModel):
+    # Public API projection only; not an internal citation/provenance input.
+
     model_config = ConfigDict(extra="forbid")
 
     id: str

@@ -1,5 +1,11 @@
 # AfyaHer current-state audit
 
+> **Superseded (16 Dec 2026).** Historical planning record from 4 Nov 2026. It refers to
+> frontend files that have since been removed (`assistant-panel.tsx`, `lib/services/assistant.ts`)
+> and to a frontend `/education/ask` client that no longer exists. Current state and plan:
+> [docs/README.md](../README.md), [PROGRESS](../delivery/PROGRESS.md) and
+> [DECISION_LOG](../delivery/DECISION_LOG.md). Do not implement from this file.
+
 Audit date: 4 November 2026. Scope: current working tree, including existing
 uncommitted work. Documentation only; no application implementation or migration.
 

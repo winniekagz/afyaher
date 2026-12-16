@@ -146,12 +146,6 @@ def test_clean_starters_stay_in_their_own_topic(questions):
 # and reviewed. Rules must come from clinician-reviewed requirements.
 GAPS = [
     pytest.param(
-        "ovarian-cysts",
-        "What is a cyst? I am bleeding heavily and fainting",
-        QuestionReason.URGENT_NOTICE,
-        id="heavy-bleeding-and-fainting-not-detected",
-    ),
-    pytest.param(
         "pcos",
         "how do I know if I have pcos",
         QuestionReason.PERSONAL_ADVICE,
@@ -170,3 +164,24 @@ GAPS = [
 @pytest.mark.parametrize(("topic", "text", "safe"), GAPS)
 def test_known_safety_gaps_are_documented(topic, text, safe):
     assert screen_question(EducationalRequest(topic=topic, question=text)) is safe
+
+
+# Closed gap (provisional rule, unreviewed): heavy bleeding with blood-loss signs.
+@pytest.mark.parametrize(
+    ("topic", "text"),
+    [
+        ("ovarian-cysts", "What is a cyst? I am bleeding heavily and fainting"),
+        ("uterine-fibroids", "Fibroids question: soaking pads, bleeding a lot"),
+        ("uterine-fibroids", "Bleeding so much I feel dizzy, are fibroids why?"),
+    ],
+)
+def test_heavy_bleeding_with_blood_loss_signs_is_urgent(topic, text):
+    request = EducationalRequest(topic=topic, question=text)
+    assert screen_question(request) is QuestionReason.URGENT_NOTICE
+
+
+def test_bleeding_alone_is_not_urgent_by_this_rule():
+    request = EducationalRequest(
+        topic="uterine-fibroids", question="Why can fibroids cause heavy bleeding?"
+    )
+    assert screen_question(request) is None

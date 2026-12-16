@@ -1,0 +1,77 @@
+{
+  "source_id": "synthetic-velmora-observatory",
+  "content_scope": "development_only",
+  "max_chars": 400,
+  "passages": [
+    {
+      "id": "synthetic-velmora-observatory-p0",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 0,
+      "text": "The Velmora observatory stands on Cairn Hill, above the cloud line on most summer nights."
+    },
+    {
+      "id": "synthetic-velmora-observatory-p1",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 1,
+      "text": "Its main telescope has a mirror as wide as a cart wheel and was carried up the hill in pieces by mule."
+    },
+    {
+      "id": "synthetic-velmora-observatory-p2",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 2,
+      "text": "Public viewing nights are held every Friday after sunset, weather permitting; booking is not required."
+    },
+    {
+      "id": "synthetic-velmora-observatory-p3",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 3,
+      "text": "The observatory is open from dusk until midnight, except on the night of a meteor shower, when it stays open until dawn."
+    },
+    {
+      "id": "synthetic-velmora-observatory-p4",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 4,
+      "text": "The resident astronomer, Ilse Varro, keeps hand-drawn star charts of every comet seen from the island."
+    },
+    {
+      "id": "synthetic-velmora-observatory-p5",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 5,
+      "text": "During a total eclipse the observatory lends out smoked-glass viewers; looking at the sun without them is forbidden."
+    },
+    {
+      "id": "synthetic-velmora-observatory-p6",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 6,
+      "text": "The dome is turned by a hand crank, and two volunteers are needed to rotate it quickly."
+    },
+    {
+      "id": "synthetic-velmora-observatory-p7",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 7,
+      "text": "Children's workshops teach how to find the North Star using the two pointer stars of the Plough."
+    },
+    {
+      "id": "synthetic-velmora-observatory-p8",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 8,
+      "text": "Light from the harbour town makes faint galaxies hard to see, so streetlamps are dimmed on viewing nights."
+    },
+    {
+      "id": "synthetic-velmora-observatory-p9",
+      "source_id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "position": 9,
+      "text": "A small museum in the entrance hall displays brass instruments that were used before the telescope arrived."
+    }
+  ]
+}

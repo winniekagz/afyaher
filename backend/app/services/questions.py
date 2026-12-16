@@ -1,16 +1,25 @@
 """Flow 01 orchestration; no medical generation or provider fallback."""
 
 import asyncio
+from pathlib import Path
 
 from app.core.config import Settings
 from app.schemas.educational import EducationalRequest
-from app.schemas.questions import QuestionReason, QuestionResponse, QuestionStatus
+from app.schemas.questions import (
+    AnswerResponse,
+    QuestionReason,
+    QuestionResponse,
+    QuestionStatus,
+)
 from app.schemas.retrieval import RetrievalStatus
+from app.services.dev_answers import compose_dev_answer
+from app.services.dev_retrieval import DevIndex, DevLibraryError
 from app.services.knowledge import APPROVED_PASSAGES_FILE, SOURCES_DIR
 from app.services.knowledge_search import (
     load_approved_material,
     search_approved_knowledge,
 )
+from app.services.query_understanding import understand_question
 from app.services.question_safety import URGENT_GUIDANCE, screen_question
 from app.services.typesense_store import (
     InvalidIndexedPassage,
@@ -34,8 +43,8 @@ _OUTCOMES = {
     ),
     QuestionReason.UNSUPPORTED_TOPIC: (
         QuestionStatus.OUT_OF_SCOPE,
-        "This prototype covers general education about PCOS, ovarian cysts "
-        "and ovarian torsion only.",
+        "This prototype covers general education about PCOS, ovarian cysts, "
+        "ovarian torsion and uterine fibroids only.",
         "No answer has been generated. Rephrase as a general question naming "
         "a supported condition, or discuss the question with a clinician.",
     ),
@@ -47,7 +56,8 @@ _OUTCOMES = {
     ),
     QuestionReason.CLARIFY_TOPIC: (
         QuestionStatus.CLARIFICATION_NEEDED,
-        "Please name PCOS, ovarian cysts or ovarian torsion in your question.",
+        "Please name PCOS, ovarian cysts, ovarian torsion or uterine fibroids "
+        "in your question.",
         "Each submission is independent; earlier questions are not sent as context.",
     ),
     QuestionReason.NO_APPROVED_EVIDENCE: (
@@ -95,9 +105,45 @@ def _outcome(request: EducationalRequest, reason: QuestionReason) -> QuestionRes
     )
 
 
+DEV_SEARCH_LIMIT = 40
+_dev_cache: dict[tuple[Path, int], DevIndex] = {}
+
+
+def _dev_index(path: Path) -> DevIndex:
+    """Load once per file version; a rebuilt library is picked up on next use."""
+    try:
+        key = (path, path.stat().st_mtime_ns)
+    except OSError as error:
+        raise DevLibraryError("development library missing") from error
+    if key not in _dev_cache:
+        _dev_cache.clear()
+        _dev_cache[key] = DevIndex.load(path)
+    return _dev_cache[key]
+
+
+def _dev_answer(
+    request: EducationalRequest, settings: Settings
+) -> AnswerResponse | QuestionResponse:
+    """ADR-01 private development path: exact sentences, never reviewed."""
+    try:
+        index = _dev_index(settings.dev_passages_path)
+    except DevLibraryError:
+        return _outcome(request, QuestionReason.RETRIEVAL_UNAVAILABLE)
+    understanding = understand_question(request)
+    hits = index.search(
+        request.question,
+        understanding.search_text,
+        request.topic,
+        understanding.intents,
+        DEV_SEARCH_LIMIT,
+    )
+    answer = compose_dev_answer(understanding, request.question, hits, index)
+    return answer or _outcome(request, QuestionReason.NO_APPROVED_EVIDENCE)
+
+
 async def answer_question(
     request: EducationalRequest, settings: Settings
-) -> QuestionResponse:
+) -> AnswerResponse | QuestionResponse:
     reason = screen_question(request)
     if reason is not None:
         return _outcome(request, reason)
@@ -107,12 +153,18 @@ async def answer_question(
         # No connection or key is needed to establish that the corpus is empty.
         sources, approved = load_approved_material(SOURCES_DIR, APPROVED_PASSAGES_FILE)
         if not any(p.topic is request.topic for p in approved.values()):
+            if settings.dev_evidence_enabled:
+                return _dev_answer(request, settings)
             return _outcome(request, QuestionReason.NO_APPROVED_EVIDENCE)
         async with asyncio.timeout(4):
             client = create_typesense_client(settings)
             store = TypesenseKnowledgeStore(client, settings.typesense_collection)
+            # Search with content words, not question framing: measured on the
+            # synthetic set (evals/results/query_grid_synthetic_v1.json), raw
+            # questions let Typesense keep only "how"/"what" after token dropping.
+            search_text = understand_question(request).search_text or request.question
             retrieved = await search_approved_knowledge(
-                request.question, request.topic, sources, approved, store, 5
+                search_text, request.topic, sources, approved, store, 5
             )
         if retrieved.status is RetrievalStatus.NO_MATCHING_EVIDENCE:
             return _outcome(request, QuestionReason.NO_APPROVED_EVIDENCE)
