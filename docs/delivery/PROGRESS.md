@@ -2,6 +2,29 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: development answers on /questions (ADR-01, local flag)
+
+- `app/services/dev_answers.py`: extractive answer builder. Picks up to 4 exact
+  sentences (≤2 per passage) from development passages; never rewords. Skips
+  sentences with doses, dangling connectives ("However, …"), review meta-commentary
+  and unresolved pronouns. Public-audience sources rank above clinician, clinician
+  above research (an editorial choice, not a quality judgement). Returns
+  `AnswerResponse` with `grounding=development_unreviewed`, every citation
+  `not_reviewed`, `approved_at` null; below a minimum score → insufficient evidence.
+- `DEV_EVIDENCE_ENABLED` (default **false**) and `DEV_PASSAGES_PATH` settings. Only
+  when on, and only when a topic has no approved evidence, does `POST /api/v1/questions`
+  use the local library. Safety screen still runs first. A missing or broken library
+  → 503 `service_unavailable`. Questions are not logged or stored.
+- Route `response_model` is now `AnswerResponse | QuestionResponse`; OpenAPI regenerated.
+  Out-of-scope / clarify messages now name uterine fibroids.
+- Verified: `uv run --frozen pytest -q` → 707 passed, 2 xfailed; ruff clean.
+  Tests use fictional text in temporary folders only.
+- Real-library spot check (local server with the flag on): PCOS causes, torsion
+  definition, fibroids/cancer and cyst/cancer questions all answer with cited exact
+  sentences. Known weak: the cyst/cancer answer leads with a prognosis sentence;
+  torsion definition includes side-of-body facts; PCOS treatment is generic.
+- Not done: frontend does not yet render `answered` responses (next).
+
 ## 16 Dec 2026: development library search and personal fertility rule
 
 - Library (local, ignored): torsion now from Bailey et al. 2025 (CC BY, pasted text,

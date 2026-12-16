@@ -1,6 +1,201 @@
 {
   "components": {
     "schemas": {
+      "AnswerCitation": {
+        "additionalProperties": false,
+        "description": "One retrieved passage. Display metadata comes from the registry, never\nfrom model output (see services.citations).",
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "publisher": {
+            "minLength": 1,
+            "title": "Publisher",
+            "type": "string"
+          },
+          "review_status": {
+            "$ref": "#/components/schemas/ClinicalReviewStatus"
+          },
+          "section": {
+            "minLength": 1,
+            "title": "Section",
+            "type": "string"
+          },
+          "source_id": {
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_id",
+          "title",
+          "publisher",
+          "url",
+          "section",
+          "review_status",
+          "approved_at"
+        ],
+        "title": "AnswerCitation",
+        "type": "object"
+      },
+      "AnswerGrounding": {
+        "enum": [
+          "extractive_verified",
+          "development_unreviewed"
+        ],
+        "title": "AnswerGrounding",
+        "type": "string"
+      },
+      "AnswerKeyPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "citation_ids": {
+            "items": {
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Citation Ids",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "citation_ids"
+        ],
+        "title": "AnswerKeyPoint",
+        "type": "object"
+      },
+      "AnswerReason": {
+        "enum": [
+          "supported_by_approved_evidence",
+          "development_evidence_unreviewed"
+        ],
+        "title": "AnswerReason",
+        "type": "string"
+      },
+      "AnswerResponse": {
+        "additionalProperties": false,
+        "description": "An answered outcome whose every key point cites listed passages.",
+        "properties": {
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerCitation"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Citations",
+            "type": "array"
+          },
+          "disclaimer": {
+            "default": "This is educational information, not medical advice. Consult a qualified clinician for personal health decisions.",
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "grounding": {
+            "$ref": "#/components/schemas/AnswerGrounding"
+          },
+          "key_points": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerKeyPoint"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Key Points",
+            "type": "array"
+          },
+          "next_steps": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Next Steps",
+            "type": "array"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AnswerReason"
+          },
+          "short_answer": {
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Short Answer",
+            "type": "string"
+          },
+          "status": {
+            "const": "answered",
+            "default": "answered",
+            "title": "Status",
+            "type": "string"
+          },
+          "suggested_clinician_questions": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Suggested Clinician Questions",
+            "type": "array"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/Topic"
+          },
+          "uncertainties": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Uncertainties",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reason",
+          "topic",
+          "short_answer",
+          "key_points",
+          "citations",
+          "uncertainties",
+          "next_steps",
+          "suggested_clinician_questions",
+          "grounding"
+        ],
+        "title": "AnswerResponse",
+        "type": "object"
+      },
       "AnswerStatus": {
         "enum": [
           "answered",
@@ -780,7 +975,7 @@
     },
     "/api/v1/questions": {
       "post": {
-        "description": "Validates input, interrupts recognized urgent wording before retrieval, and checks scope. Uses the existing approved Typesense retrieval path. No approved medical corpus or claim-level verifier is available: this phase never publishes an answered status, generated claims or citations. Each question is independent. Use synthetic scenarios only.",
+        "description": "Validates input, interrupts recognized urgent wording before retrieval, and checks scope. Uses the existing approved Typesense retrieval path. No approved medical corpus or claim-level verifier is available, so approved answers are never published. Only when the local DEV_EVIDENCE_ENABLED setting is on (off by default, private development only) may an answered response be returned, built from exact sentences of unreviewed sources and marked grounding=development_unreviewed. Each question is independent. Use synthetic scenarios only.",
         "operationId": "ask_question_api_v1_questions_post",
         "requestBody": {
           "content": {
@@ -797,7 +992,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/QuestionResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AnswerResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QuestionResponse"
+                    }
+                  ],
+                  "title": "Response Ask Question Api V1 Questions Post"
                 }
               }
             },
