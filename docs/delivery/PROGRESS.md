@@ -2,6 +2,22 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: development evidence library, step 1 (ADR-01 accepted)
+
+- Owner approved ADR-01 (now A-21). `backend/.local/` is git-ignored; nothing in it is committed.
+- Added `app/schemas/dev_evidence.py` (`DevSource`, `DevSourceManifest`, `DevPassage`;
+  no approval fields; scope fixed to `development_unreviewed`),
+  `app/services/dev_sources.py` (BioC JSON and saved-HTML parsing by heading path,
+  standard and per-source heading exclusions, same-section packing, text-hash IDs),
+  `scripts/build_dev_passages.py`, and `chunking.split_paragraph`.
+- Local library: three PMC open-access articles fetched through the NCBI BioC API
+  (PCOS review, CC BY; one-ovary review, CC BY-NC-ND; fibroids review, CC BY-NC-ND).
+  Experimental-therapy and future-perspective sections excluded. 166 passages built
+  locally. The two NCBI Bookshelf pages (cysts, torsion) block automated access and
+  must be saved from a browser.
+- Verified: `uv run --frozen pytest -q` → 651 passed, 2 xfailed; tests use fictional text only.
+- Not yet: search index for these passages, answer composer, API wiring, frontend.
+
 ## 16 Dec 2026: uterine fibroids topic (backend)
 
 - Owner decision A-20: fibroids are a supported topic, `uterine-fibroids`.

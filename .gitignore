@@ -30,3 +30,6 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 *.log
+
+# Local development evidence (ADR-01): third-party text, never committed.
+backend/.local/

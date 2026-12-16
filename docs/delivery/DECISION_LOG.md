@@ -27,6 +27,7 @@ collection migration, new dependency, answer generation or clinical approval is
 part of this decision. Source versioning beyond recorded metadata remains a
 future content-governance decision; upstream changes cannot be inferred.
 | A-20 | Uterine fibroids added as a fourth topic (`uterine-fibroids`), alongside PCOS, ovarian cysts and ovarian torsion | Owner decision, 16 Dec 2026 |
+| A-21 (ADR-01) | Development evidence scope: real but clinically unreviewed sources are saved only in git-ignored `backend/.local/`, split into `DevPassage`s with no approval fields, kept in a separate search collection, and answered only with grounding `development_unreviewed`; never production-eligible. Licence recorded per source as the page states it; no-derivatives sources are quoted exactly, never reworded | Owner approval, 16 Dec 2026 |
 
 ## Proposed (need an owner decision)
 
@@ -50,7 +51,6 @@ Context: [ARCHITECTURE.md](../ARCHITECTURE.md#architecture-v2-proposed-16-dec-20
 
 | ID | Decision | Recommendation | Why | Blocks |
 | --- | --- | --- | --- | --- |
-| ADR-01 | Evidence scopes | Separate development manifest (`data/development/`) and Typesense collection, selected by environment; development passages carry **no** approval record | Lets the full loop run on reputable but unreviewed text without faking approval or leaking into production | Phase 5 |
 | ADR-02 | Local inference | Ollama over plain HTTP, development only, optional Compose profile; no SDK/LangChain; timeouts, byte caps, typed errors (pattern of `research_retrieval.py`) | Private local experimentation; new external service needs approval | Phase 4 |
 | ADR-03 | Semantic retrieval | Typesense vector/hybrid search plus a pulled embedding model, **only** if evaluation beats the keyword baseline without lowering no-answer accuracy | Avoid adopting embeddings on intuition (supersedes A-03 only if approved) | Phase 7 |
 | ADR-04 | Answer modes | Extractive default; LLM synthesis experimental, flagged, development scope only | Extends D-01 | Phase 9 |
