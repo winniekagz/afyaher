@@ -4,6 +4,13 @@ Append newest first. Record only what was verified; include the command and resu
 
 ## 16 Dec 2026: follow-up checks
 
+- **CI checkout failures (PR #14):** both jobs failed in `actions/checkout`
+  (frontend exit 128, backend exit 1) before any build/test. Cause: the
+  `winniekagz/frontend` repository is private (anonymous `git ls-remote` asks for
+  credentials) and `FRONTEND_READ_TOKEN` is not configured; the backend job also
+  used `submodules: true`, which never uses that secret. Fixed the backend job to
+  read the recorded revision and sparse-check out `lib/content` with the same
+  token. **Owner action:** add the `FRONTEND_READ_TOKEN` secret (docs/CI.md §2).
 - Owner pushed frontend `sprint/product-readiness`; `a685911` is now on
   `origin/sprint/product-readiness`, so CI can check out the recorded revision.
   `t-01-evidence-contract` and `m1-retrieval-eval` are also on the remote.
