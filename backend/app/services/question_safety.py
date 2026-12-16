@@ -49,7 +49,9 @@ def screen_question(request: EducationalRequest) -> QuestionReason | None:
     if re.search(
         r"\b(do i need|should i|do i have|am i|diagnose|diagnosis for me|"
         r"my symptoms|my (?:scan|test)|what (?:medicine|medication|dose)|"
-        r"which (?:treatment|medication)|will i|can i get pregnant)\b",
+        r"which (?:treatment|medication)|will i|my (?:fertility|chances)|"
+        r"can i (?:still |ever |even )?(?:get pregnant|conceive|carry"
+        r"|have (?:children|kids|a baby|babies)))\b",
         text,
     ) or (re.search(r"\b(i|my)\b", text) and pain):
         return QuestionReason.PERSONAL_ADVICE

@@ -41,6 +41,11 @@ class DevSource(BaseModel):
     file: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9._-]+$")]
     format: DevSourceFormat
     exclude_headings: tuple[Text, ...] = ()
+    # Abbreviations the source uses, e.g. {"OT": "ovarian torsion"}. Expanded in the
+    # search text only; displayed text is never changed. Matched case-sensitively.
+    search_aliases: dict[
+        Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9-]{0,15}$")], Text
+    ] = Field(default_factory=dict)
     notes: str = ""
 
 
@@ -61,4 +66,5 @@ class DevPassage(BaseModel):
     position: int = Field(ge=0)
     text: ExactText
     content_hash: Sha256
+    search_text: str  # section + text with aliases expanded; used only for search
     scope: Literal["development_unreviewed"] = DEV_SCOPE

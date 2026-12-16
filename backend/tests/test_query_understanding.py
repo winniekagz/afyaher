@@ -218,3 +218,27 @@ def test_selected_fibroids_adds_its_search_terms():
     request = EducationalRequest(topic="uterine-fibroids", question="what causes them")
     words = understand_question(request).search_text.split()
     assert {"uterine", "fibroids"} <= set(words)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Can I still have children after torsion?",
+        "can i ever have a baby with pcos",
+        "Can I conceive after cyst surgery?",
+        "What are my chances of getting pregnant with fibroids?",
+        "Will torsion affect my fertility?",
+    ],
+)
+def test_personal_fertility_questions_are_personal_advice(text):
+    request = EducationalRequest(topic="ovarian-torsion", question=text)
+    assert screen_question(request) is QuestionReason.PERSONAL_ADVICE
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Does ovarian torsion affect fertility?", "Can torsion affect fertility?"],
+)
+def test_general_fertility_questions_stay_answerable(text):
+    request = EducationalRequest(topic="ovarian-torsion", question=text)
+    assert screen_question(request) is None

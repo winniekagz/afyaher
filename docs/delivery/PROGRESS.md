@@ -2,6 +2,23 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: development library search and personal fertility rule
+
+- Library (local, ignored): torsion now from Bailey et al. 2025 (CC BY, pasted text,
+  plain-text format); cysts from StatPearls (CC BY-NC-ND, saved from a browser);
+  210 passages. Per-source `search_aliases` expand abbreviations (OT, UO) in
+  search text only.
+- `app/services/dev_retrieval.py`: in-memory BM25; the user's own words weigh double;
+  sections whose heading fits the question type are boosted ×1.6; a passage counts
+  only if it is about the selected condition or shares ≥2 content words. Deviates
+  from ADR-01's "separate Typesense collection": 210 passages need no service.
+- Safety: personal fertility questions ("can I still have children", "my chances",
+  "can I conceive") are now `personal_advice`; general ones still pass.
+- Spot checks on the local library: torsion definition, symptoms, fertility and
+  PCOS causes find the right section. Known weak: PCOS symptoms (the review has no
+  symptoms section) and fibroids (research-level review).
+- Verified: `uv run --frozen pytest -q` → 672 passed, 2 xfailed; ruff clean.
+
 ## 16 Dec 2026: development evidence library, step 1 (ADR-01 accepted)
 
 - Owner approved ADR-01 (now A-21). `backend/.local/` is git-ignored; nothing in it is committed.

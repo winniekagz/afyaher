@@ -181,6 +181,14 @@ def parse_text(raw: str, exclude: Iterable[str] = ()) -> list[Section]:
     return sections
 
 
+def search_text(source: DevSource, section: str, text: str) -> str:
+    """Section and text, with the source's abbreviations expanded for search."""
+    combined = f"{section}\n{text}"
+    for short, full in source.search_aliases.items():
+        combined = re.sub(rf"\b{re.escape(short)}\b", f"{short} {full}", combined)
+    return combined
+
+
 def _passage_id(source_id: str, text: str) -> str:
     return f"{source_id}-p-{sha256(text.encode()).hexdigest()[:12]}"
 
@@ -219,6 +227,7 @@ def build_passages(
                 position=len(passages),
                 text=text,
                 content_hash=sha256(text.encode()).hexdigest(),
+                search_text=search_text(source, section, text),
             )
         )
     return passages

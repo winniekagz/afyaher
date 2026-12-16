@@ -1,0 +1,141 @@
+"""Search the local development library (ADR-01). In memory; no extra service.
+
+Ranking is BM25 over each passage's search text, boosted when the passage's
+section heading fits the kind of question (causes → "Etiology", symptoms →
+"Clinical presentation"). A passage only counts as evidence if it is about the
+selected condition or shares at least two content words with the question.
+An empty result means insufficient evidence, never permission to answer anyway.
+"""
+
+import json
+import math
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+from app.schemas.dev_evidence import DevPassage
+from app.schemas.educational import Topic
+from app.services.query_understanding import (
+    QUESTION_WORDS,
+    TOPIC_PATTERNS,
+    TOPIC_SEARCH_TERMS,
+    Intent,
+    normalise,
+)
+from app.services.retrieval import tokenize
+
+# Heading fragments (casefolded) that usually hold the answer to each intent.
+SECTION_HINTS: dict[Intent, tuple[str, ...]] = {
+    Intent.DEFINITION: ("introduction", "abstract", "key content", "overview"),
+    Intent.CAUSES: ("etiolog", "aetiolog", "cause", "risk factor", "pathophysiolog"),
+    Intent.SYMPTOMS: ("presentation", "symptom", "history and physical", "signs"),
+    Intent.DIAGNOSIS: ("evaluation", "diagnos", "ultrasound", "imaging"),
+    Intent.TREATMENT: ("treatment", "management", "therap"),
+    Intent.COMPLICATIONS: ("complication", "prognosis", "long-term"),
+    Intent.FERTILITY: ("fertil", "pregnan", "reproduct"),
+    Intent.PREVALENCE: ("epidemiolog", "prevalen", "incidence"),
+    Intent.LIFESTYLE: ("lifestyle", "diet"),
+}
+SECTION_BOOST = 1.6
+OWN_WORDS_WEIGHT = 2  # documented; applied as bm25(all) + bm25(own words)
+MIN_SHARED_WORDS = 2
+_K1, _B = 1.2, 0.75
+
+
+class DevLibraryError(RuntimeError):
+    """The local development library is missing or unreadable."""
+
+
+@dataclass(frozen=True)
+class DevHit:
+    passage: DevPassage
+    score: float
+    section_match: bool
+
+
+@dataclass(frozen=True)
+class _Doc:
+    passage: DevPassage
+    counts: Counter[str]
+    length: int
+    lowered: str
+
+
+class DevIndex:
+    def __init__(self, passages: list[DevPassage]) -> None:
+        self.docs: list[_Doc] = []
+        for passage in passages:
+            counts = Counter(tokenize(passage.search_text))
+            lowered = normalise(passage.search_text)
+            self.docs.append(_Doc(passage, counts, sum(counts.values()), lowered))
+        self.frequency = Counter(t for d in self.docs for t in d.counts)
+        total = sum(d.length for d in self.docs)
+        self.average_length = total / len(self.docs) if self.docs else 1.0
+
+    @classmethod
+    def load(cls, path: Path) -> "DevIndex":
+        try:
+            payload = json.loads(path.read_text("utf-8"))
+            if payload.get("scope") != "development_unreviewed":
+                raise ValueError("wrong scope")
+            passages = [DevPassage.model_validate(p) for p in payload["passages"]]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            raise DevLibraryError(
+                f"Cannot load development library: {error}"
+            ) from error
+        return cls(passages)
+
+    def _bm25(self, doc: _Doc, terms: set[str]) -> float:
+        n = len(self.docs)
+        score = 0.0
+        for term in terms:
+            frequency = doc.counts.get(term, 0)
+            if not frequency:
+                continue
+            df = self.frequency[term]
+            idf = math.log(1 + (n - df + 0.5) / (df + 0.5))
+            norm = _K1 * (1 - _B + _B * doc.length / self.average_length)
+            score += idf * frequency * (_K1 + 1) / (frequency + norm)
+        return score
+
+    def search(
+        self,
+        question: str,
+        search_text: str,
+        topic: Topic,
+        intents: tuple[Intent, ...],
+        limit: int = 5,
+    ) -> list[DevHit]:
+        """Rank passages for ``topic``. ``question`` decides relevance;
+        ``search_text`` (from question understanding) decides ranking."""
+        terms = set(tokenize(search_text))
+        topic_words = set(TOPIC_SEARCH_TERMS[topic])
+        content = {
+            w
+            for w in tokenize(normalise(question))
+            if w not in QUESTION_WORDS
+            and w not in topic_words
+            and len(w) > 2
+            and not TOPIC_PATTERNS[topic].fullmatch(w)
+        }
+        hints = tuple(h for i in intents for h in SECTION_HINTS.get(i, ()))
+
+        hits: list[DevHit] = []
+        for doc in self.docs:
+            if topic not in doc.passage.topics:
+                continue
+            about_topic = bool(TOPIC_PATTERNS[topic].search(doc.lowered))
+            shared = sum(1 for w in content if w in doc.counts)
+            if not about_topic and shared < MIN_SHARED_WORDS:
+                continue
+            # The user's own words count double; added topic/intent words once.
+            score = self._bm25(doc, terms | content) + self._bm25(doc, content)
+            if score <= 0:
+                continue
+            section = doc.passage.section.casefold()
+            section_match = any(h in section for h in hints)
+            if section_match:
+                score *= SECTION_BOOST
+            hits.append(DevHit(doc.passage, round(score, 4), section_match))
+        hits.sort(key=lambda h: (-h.score, h.passage.source_id, h.passage.position))
+        return hits[:limit]
