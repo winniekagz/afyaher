@@ -2,6 +2,18 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: follow-up checks
+
+- Owner pushed frontend `sprint/product-readiness`; `a685911` is now on
+  `origin/sprint/product-readiness`, so CI can check out the recorded revision.
+  `t-01-evidence-contract` and `m1-retrieval-eval` are also on the remote.
+- Owner reproduced M1 locally: 47 eval tests passed; keyword and Typesense reports
+  matched the committed baselines exactly.
+- Local builds verified: `npm run build`, backend and frontend Docker images.
+- Typesense failure pattern explained (for T-23a): questions starting with "How"
+  all returned the one passage containing "how"; all-token matching with
+  right-to-left token dropping keeps only the leading question words.
+
 ## 16 Dec 2026: M1 retrieval evaluation baseline (branch `m1-retrieval-eval`)
 
 Addresses F-16 (partly), T-07 (retrieval part), T-23 (synthetic baseline), ADR-09.
