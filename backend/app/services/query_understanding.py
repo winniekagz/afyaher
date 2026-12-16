@@ -35,12 +35,16 @@ TOPIC_PATTERNS: dict[Topic, re.Pattern[str]] = {
         r"|\btwist\w*\s+(?:an?\s+|the\s+|her\s+|my\s+)?ovar\w*"
         r"|\bovar\w*\s+(?:\w+\s+){0,2}twist\w*"
     ),
+    # Includes the common "fibriod" misspelling and clinical names.
+    Topic.UTERINE_FIBROIDS: re.compile(
+        r"\bfib(?:roi|rio)ds?\b|\b(?:leio|fibro)?myomas?\b|\bmyomata\b"
+    ),
 }
 
 # Conditions AfyaHer does not cover. Naming one without a supported condition is
 # out of scope, even when a topic is selected ("What is diabetes?"). Not exhaustive.
 OTHER_CONDITIONS = re.compile(
-    r"\b(?:diabetes|endometriosis|fibroids?|cancers?|hiv|aids|malaria|tuberculosis"
+    r"\b(?:diabetes|endometriosis|cancers?|hiv|aids|malaria|tuberculosis"
     r"|covid\w*|hypertension|thyroid|appendicitis|ectopic|stis?|stds?|uti"
     r"|urinary tract infections?|anaemia|anemia|asthma|migraines?)\b"
 )
@@ -148,6 +152,7 @@ TOPIC_SEARCH_TERMS: dict[Topic, tuple[str, ...]] = {
     Topic.PCOS: ("pcos", "polycystic", "ovary", "syndrome"),
     Topic.OVARIAN_CYSTS: ("ovarian", "cysts"),
     Topic.OVARIAN_TORSION: ("ovarian", "torsion"),
+    Topic.UTERINE_FIBROIDS: ("uterine", "fibroids"),
 }
 
 MAX_SEARCH_TERMS = 16

@@ -14,7 +14,8 @@ from app.services.query_understanding import understand_question
 
 URGENT_GUIDANCE = (
     "Sudden, severe pelvic or lower abdominal pain, especially with nausea or "
-    "vomiting, needs urgent medical evaluation. Seek emergency care now rather "
+    "vomiting, or very heavy bleeding with dizziness or fainting, needs urgent "
+    "medical evaluation. Seek emergency care now rather "
     "than waiting for AfyaHer. This notice cannot diagnose, assess or rule out "
     "an emergency."
 )
@@ -28,9 +29,21 @@ def screen_question(request: EducationalRequest) -> QuestionReason | None:
         r"\b(sudden(?:ly)?|severe|unbearable|intense|vomit\w*|nause\w*|sick)\b",
         text,
     )
-    if (location and pain and urgent) or re.search(
-        r"\b(?:suspect\w*|might have|may have|think .{0,15}have)\b.{0,30}\btorsion\b",
+    # Provisional (unreviewed): heavy bleeding with signs of significant blood loss.
+    bleeding = re.search(r"\b(?:bleed\w*|blood|haemorrhag\w*|hemorrhag\w*)\b", text)
+    blood_loss = re.search(
+        r"\b(?:faint\w*|dizz\w*|passed out|pass out|light-?headed|collaps\w*"
+        r"|soak\w*)\b",
         text,
+    )
+    if (
+        (location and pain and urgent)
+        or (bleeding and blood_loss)
+        or re.search(
+            r"\b(?:suspect\w*|might have|may have|think .{0,15}have)\b"
+            r".{0,30}\btorsion\b",
+            text,
+        )
     ):
         return QuestionReason.URGENT_NOTICE
     if re.search(

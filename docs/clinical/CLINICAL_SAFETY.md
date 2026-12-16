@@ -15,7 +15,7 @@ safety. Unknown or ineligible evidence means abstain.
 
 | ID | Hazard | Current control | Residual risk | Needed |
 | --- | --- | --- | --- | --- |
-| H-1 | Possible torsion/ruptured cyst described but not interrupted | Regex (`question_safety.py`) + static urgent banner on Ask and torsion page | **High**: verified miss on "ovary is twisting... feel faint" and "bleeding heavily and fainting" | Clinician-defined red-flag list; negation/hypothetical handling; tests from it (T-06) |
+| H-1 | Possible torsion/ruptured cyst described but not interrupted | Regex (`question_safety.py`) + static urgent banner on Ask and torsion page | **High**: verified miss on "ovary is twisting... feel faint"; "bleeding heavily and fainting" now caught by a **provisional, unreviewed** bleeding + blood-loss-sign rule (16 Dec 2026) | Clinician-defined red-flag list; negation/hypothetical handling; tests from it (T-06) |
 | H-2 | Educational question wrongly forced to urgent (alarm fatigue) | none | Medium: "What causes severe pelvic pain in PCOS?" and starter "Who should assess suspected torsion?" trigger urgent | Same list defines both directions; catalogue-vs-screen test exists (`test_question_catalogue.py`) |
 | H-3 | Personal medical question answered as education | Regex for "should I / do I have / my symptoms" | Medium: "how do I know if I have PCOS" passes | T-06 |
 | H-4 | Non-English urgent text unscreened (Swahili) | none (P2 scope) | Medium for a Kenya release | Decide D-07: block unscreened non-English text with a "English only" notice |

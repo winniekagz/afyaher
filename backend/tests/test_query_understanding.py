@@ -191,3 +191,30 @@ def test_search_text_is_bounded_and_deduplicated():
 
 def test_understanding_is_deterministic():
     assert understand("what causes") == understand("what causes")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What are fibroids?",
+        "what causes fibriods",
+        "Is a leiomyoma cancer?",
+        "What is a uterine myoma?",
+    ],
+)
+def test_fibroid_names_and_misspellings_are_in_scope(text):
+    request = EducationalRequest(topic="uterine-fibroids", question=text)
+    understanding = understand_question(request)
+    assert Topic.UTERINE_FIBROIDS in understanding.named_topics
+    assert understanding.scope_reason is None
+
+
+def test_fibroids_with_pcos_selected_is_topic_mismatch():
+    request = EducationalRequest(topic="pcos", question="What causes fibroids?")
+    assert understand_question(request).scope_reason is QuestionReason.TOPIC_MISMATCH
+
+
+def test_selected_fibroids_adds_its_search_terms():
+    request = EducationalRequest(topic="uterine-fibroids", question="what causes them")
+    words = understand_question(request).search_text.split()
+    assert {"uterine", "fibroids"} <= set(words)

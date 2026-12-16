@@ -13,7 +13,8 @@ AfyaHer is a Kenya-first (long-term Africa-wide) reproductive-health **education
 product for adults 18+. It helps people understand a condition, find trustworthy
 sources, recognise when professional care is needed and prepare questions for a
 clinician. It is **not** a diagnostic, symptom-checking, triage, prescribing or
-treatment service. Initial scope: PCOS, ovarian cysts, ovarian torsion. English only.
+treatment service. Initial scope: PCOS, ovarian cysts, ovarian torsion; uterine fibroids added
+16 Dec 2026 (decision A-20). English only.
 
 Design inspirations (guidance only, not requirements): Perplexity (evidence-backed
 discovery), Duolingo (guided learning), Visible Body (anatomy), Ada (structured

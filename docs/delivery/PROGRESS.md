@@ -2,6 +2,22 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: uterine fibroids topic (backend)
+
+- Owner decision A-20: fibroids are a supported topic, `uterine-fibroids`.
+- Backend: `Topic.UTERINE_FIBROIDS`; question understanding recognises fibroid(s),
+  the "fibriod" misspelling, myoma, leiomyoma and myomata; fibroids removed from the
+  out-of-scope list; search terms "uterine fibroids". OpenAPI regenerated.
+- Safety: a **provisional, unreviewed** urgent rule for bleeding plus blood-loss signs
+  (fainting, dizziness, light-headed, collapse, soaking). It closes the documented
+  gap "heavy bleeding and fainting"; its strict-xfail became a passing test. Bleeding
+  alone is not urgent under this rule. The urgent message now also names very heavy
+  bleeding with dizziness or fainting. Needs clinical review (T-06).
+- Verified: `uv run --frozen pytest -q` → 631 passed, 2 xfailed; `ruff check .` clean.
+- Not done: the frontend topic list, condition page and question catalogue have no
+  fibroids entry yet. That needs a short summary taken from a chosen public source.
+  No evidence passages exist for fibroids, so questions abstain like the other topics.
+
 ## 16 Dec 2026: M4 answered response contract (T-02, schema only)
 
 - Added `AnswerResponse`, `AnswerKeyPoint`, `AnswerCitation`, `AnswerGrounding` and

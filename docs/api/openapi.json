@@ -520,7 +520,8 @@
         "enum": [
           "pcos",
           "ovarian-cysts",
-          "ovarian-torsion"
+          "ovarian-torsion",
+          "uterine-fibroids"
         ],
         "title": "Topic",
         "type": "string"

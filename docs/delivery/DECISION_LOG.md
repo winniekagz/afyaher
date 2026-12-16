@@ -26,6 +26,7 @@ helpers are explicitly named and excluded from production retrieval. No API or
 collection migration, new dependency, answer generation or clinical approval is
 part of this decision. Source versioning beyond recorded metadata remains a
 future content-governance decision; upstream changes cannot be inferred.
+| A-20 | Uterine fibroids added as a fourth topic (`uterine-fibroids`), alongside PCOS, ovarian cysts and ovarian torsion | Owner decision, 16 Dec 2026 |
 
 ## Proposed (need an owner decision)
 
