@@ -3,6 +3,24 @@
 One short entry per milestone: the problem, how the solution works, one trade-off,
 how to run it yourself and one exercise. Newest first.
 
+## M4: the answered-response contract (16 Dec 2026)
+
+**Problem.** The API could only say "no answer". An answer needs a shape that makes
+uncited or wrongly labelled claims impossible to send, whatever produces it later.
+
+**How it works.** `AnswerResponse` in `app/schemas/questions.py` is a Pydantic
+model with a `model_validator` that cross-checks fields: key-point citation IDs ⊆
+listed citations ⊆ used IDs, reason ↔ grounding, and review status ↔ grounding.
+An invalid answer raises `ValidationError` and never reaches a user.
+
+**Trade-off.** The schema checks *structure*, not truth: a key point can cite a
+real passage that does not support it. Claim-to-evidence checking is T-04.
+
+**Run it.** `cd backend && uv run --frozen pytest -q tests/test_answer_contract.py`
+
+**Exercise.** Add a mutation to `MUTATIONS` that makes `short_answer` longer than
+`MAX_ANSWER_CHARS` and confirm that it is rejected.
+
 ## M2–M3: understanding questions and searching with them (16 Dec 2026)
 
 **Problem.** "what causes" with PCOS selected was rejected because the screen only

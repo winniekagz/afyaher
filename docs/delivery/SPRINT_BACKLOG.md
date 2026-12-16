@@ -34,7 +34,7 @@ approval (marked **needs approval**); do not mark anything clinically approved.
 ### T-02 Answered response contract
 - **Problem:** `answered` cannot be represented (F-02), so no answer can ship even when evidence exists.
 - **Outcome:** `AnswerResponse` per [API_CONTRACTS.md](../engineering/API_CONTRACTS.md): key points each carrying citation IDs; citations carrying section and review status; invariants enforced by validators; `QuestionResponse` stays strict for non-answers. OpenAPI regenerated.
-- **Status:** Not started (`max_length=0` on citations).
+- **Status:** Schema implemented, not exposed (16 Dec 2026). `AnswerResponse` and its invariants are in `schemas/questions.py`, with 28 tests in `tests/test_answer_contract.py`. **Deviations:** (1) the route's `response_model` and `docs/api/openapi.json` are unchanged until T-05, because publishing a status that nothing returns would mislead the frontend; (2) `grounding` also accepts `development_unreviewed` (paired with reason `development_evidence_unreviewed`), and then *no* citation may present approval. This is for the proposed ADR-01 development library, and it is never production-eligible. `extractive_verified` requires every citation to be `approved` with `approved_at`.
 - **Files:** `backend/app/schemas/questions.py`, `docs/api/openapi.json`, `tests/test_questions.py`, `tests/test_openapi.py`.
 - **Depends:** T-01.
 - **Acceptance:** schema rejects an answered response with an uncited key point, a citation without a key point, empty citations, or `grounding` other than `extractive_verified`.

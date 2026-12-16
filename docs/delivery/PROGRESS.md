@@ -2,6 +2,22 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: M4 answered response contract (T-02, schema only)
+
+- Added `AnswerResponse`, `AnswerKeyPoint`, `AnswerCitation`, `AnswerGrounding` and
+  `AnswerReason` to `backend/app/schemas/questions.py`. Validators enforce:
+  every key point cites 1–6 unique passages; every cited passage is listed and
+  every listed citation is used; citation IDs are unique; reason matches grounding;
+  `extractive_verified` only with approved and dated citations; `development_unreviewed`
+  only with no approved citations; `rejected` is never allowed; the disclaimer is fixed;
+  `extra=forbid`; the response is frozen.
+- **Nothing returns it yet.** The route still uses `QuestionResponse` (non-answers only),
+  and the OpenAPI document is unchanged. Exposure is deferred to T-05 (backlog note).
+- Verified: `uv run --frozen pytest -q tests/test_answer_contract.py` → 28 passed;
+  `uv run --frozen pytest -q` → 621 passed, 3 xfailed; `ruff check .` clean.
+- Frontend `lib/answer/contract.ts` is not yet aligned with the development
+  grounding; that change belongs in the frontend repo when T-05 exposes answers.
+
 ## 16 Dec 2026: M3 search with understood text (T-23a)
 
 - `evals/compare_queries.py` measured query modes × Typesense token-dropping on
