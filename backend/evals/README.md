@@ -48,6 +48,15 @@ The `pcos` topic label is a routing label only.
   `afyaher_eval_<name>` and refuses the configured production collection. The
   evaluation collection has no approval fields.
 
+## Query and setting comparison (T-23a)
+
+```bash
+uv run python -m evals.compare_queries   # needs local Typesense
+```
+
+Compares raw questions with cleaned search text and three Typesense
+token-dropping modes; writes `results/query_grid_synthetic_v1.json`.
+
 ## Adding a dataset
 
 Copy the layout of `datasets/synthetic_v1/` (`registry.json`, `passages/*.json`,

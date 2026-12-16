@@ -83,16 +83,20 @@ async def rebuild_eval_collection(
 
 
 async def typesense_search(
-    client: typesense.AsyncClient, name: str, query: str, limit: int
+    client: typesense.AsyncClient,
+    name: str,
+    query: str,
+    limit: int,
+    extra_params: Mapping[str, Any] | None = None,
 ) -> tuple[str, ...]:
-    result = await client.collections[name].documents.search(
-        {
-            "q": query,
-            "query_by": TEXT_QUERY_BY,
-            "per_page": limit,
-            "include_fields": "id",
-        }
-    )
+    params: dict[str, Any] = {
+        "q": query,
+        "query_by": TEXT_QUERY_BY,
+        "per_page": limit,
+        "include_fields": "id",
+    }
+    params.update(extra_params or {})
+    result = await client.collections[name].documents.search(params)
     if not isinstance(result, Mapping) or not isinstance(result.get("hits"), list):
         raise TypesenseClientError("Malformed Typesense response")
     ids: list[str] = []

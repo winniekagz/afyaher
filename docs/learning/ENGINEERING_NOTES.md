@@ -3,6 +3,35 @@
 One short entry per milestone: the problem, how the solution works, one trade-off,
 how to run it yourself and one exercise. Newest first.
 
+## M2–M3: understanding questions and searching with them (16 Dec 2026)
+
+**Problem.** "what causes" with PCOS selected was rejected because the screen only
+looked for a condition name in the text, and Typesense searched with the raw
+question, keeping only "how"/"what" after dropping words.
+
+**How it works.** `app/services/query_understanding.py` normalises the text, then:
+(1) finds condition names, variants and misspellings; (2) if none, uses the
+selected topic when the question asks something substantive or says "it/this
+condition", keeps other conditions out of scope, and asks for clarification on
+references to earlier messages; (3) detects question kinds; (4) builds a search
+text from content words + condition words (if unnamed) + question-kind words.
+Urgent and personal-advice rules still run first in `question_safety.py`.
+
+**Measured.** Same Typesense settings, cleaned query: recall@5 0.16 → 0.52,
+paraphrase 0.11 → 0.33, no-answer 0.14 → 0.43 (synthetic set).
+
+**Trade-off.** Hand-written rules are transparent, fast and testable, but brittle:
+every new phrasing ("what brings it on?") needs a rule. A model could generalise,
+but it can also mis-route a question, so rules first and a model only later behind
+the same tests (Phase 9).
+
+**Run it yourself.** `uv run pytest tests/test_query_understanding.py -q`;
+`uv run python -m evals.compare_queries` (Typesense running).
+
+**Exercise.** Find a way of asking about causes that the rules miss (try "what
+brings it on?"). Add it as a failing test first, then the smallest pattern change
+that passes, and check no other test breaks.
+
 ## M1: retrieval evaluation baseline (16 Dec 2026)
 
 **Problem.** "Is search good enough?" had no answer. Without a fixed question set

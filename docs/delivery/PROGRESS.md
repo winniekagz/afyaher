@@ -2,6 +2,29 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: M3 search with understood text (T-23a)
+
+- `evals/compare_queries.py` measured query modes × Typesense token-dropping on
+  the synthetic set; results committed in `evals/results/query_grid_synthetic_v1.json`.
+  Typesense 30.2 rejects plain `drop_tokens_mode: both` (400); `both:N` is accepted.
+
+  | Typesense | query | recall@5 | paraphrase recall@5 | no-answer accuracy |
+  | --- | --- | --- | --- | --- |
+  | right_to_left (default) | raw (previous production) | 0.16 | 0.11 | 0.14 |
+  | right_to_left | content words | 0.52 | 0.33 | 0.29 |
+  | right_to_left | content + question-kind words | 0.52 | 0.33 | 0.43 |
+  | left_to_right | content | 0.64 | 0.11 | 0.29 |
+
+  In-process keyword retriever: unchanged in every mode (0.80 / 0.44 / 0.00).
+- **Adopted:** `/questions` now searches with `understand_question().search_text`
+  (falls back to the question if empty); Typesense settings unchanged. It improves
+  every measured metric over raw questions. Not adopted: `left_to_right` (higher
+  recall, worse paraphrase recall). The no-answer gain from question-kind words is
+  likely an artefact of words that never match this non-medical corpus; topic
+  words added for unnamed conditions are **not measured** until a development
+  medical corpus exists (Phase 5).
+- Verified: `uv run --frozen pytest -q` **593 passed, 3 xfailed**; ruff clean.
+
 ## 16 Dec 2026: M2 question understanding (branch `m1-retrieval-eval`)
 
 Owner request: "what causes" with PCOS selected was rejected as out of scope;

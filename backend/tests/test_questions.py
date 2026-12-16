@@ -178,6 +178,39 @@ def test_retrieval_and_claim_gate_fail_closed(client, monkeypatch, mode):
     fake_client.api_call.aclose.assert_awaited_once()
 
 
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("Why do women get it?", "women pcos polycystic ovary syndrome cause causes"),
+        ("What are the symptoms of PCOS?", "symptoms pcos signs"),
+    ],
+)
+def test_search_uses_understood_text_not_question_framing(
+    client, monkeypatch, question, expected
+):
+    sources, approved = fixture_material()
+    monkeypatch.setattr(
+        questions, "load_approved_material", lambda *_: (sources, approved)
+    )
+    fake_client = MagicMock()
+    fake_client.api_call.aclose = AsyncMock()
+    monkeypatch.setattr(questions, "create_typesense_client", lambda _: fake_client)
+    seen: list[str] = []
+
+    class Store:
+        def __init__(self, *_):
+            pass
+
+        async def search(self, query, topic, limit):
+            seen.append(query)
+            return []
+
+    monkeypatch.setattr(questions, "TypesenseKnowledgeStore", Store)
+    body = client.post(ENDPOINT, json={"topic": "pcos", "question": question}).json()
+    assert seen == [expected]
+    assert body["reason"] == "no_approved_evidence"
+
+
 def test_unreadable_manifest_fails_safely(client, monkeypatch):
     def fail(*_):
         raise OSError("private filesystem details")

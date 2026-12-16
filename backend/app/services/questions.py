@@ -11,6 +11,7 @@ from app.services.knowledge_search import (
     load_approved_material,
     search_approved_knowledge,
 )
+from app.services.query_understanding import understand_question
 from app.services.question_safety import URGENT_GUIDANCE, screen_question
 from app.services.typesense_store import (
     InvalidIndexedPassage,
@@ -111,8 +112,12 @@ async def answer_question(
         async with asyncio.timeout(4):
             client = create_typesense_client(settings)
             store = TypesenseKnowledgeStore(client, settings.typesense_collection)
+            # Search with content words, not question framing: measured on the
+            # synthetic set (evals/results/query_grid_synthetic_v1.json), raw
+            # questions let Typesense keep only "how"/"what" after token dropping.
+            search_text = understand_question(request).search_text or request.question
             retrieved = await search_approved_knowledge(
-                request.question, request.topic, sources, approved, store, 5
+                search_text, request.topic, sources, approved, store, 5
             )
         if retrieved.status is RetrievalStatus.NO_MATCHING_EVIDENCE:
             return _outcome(request, QuestionReason.NO_APPROVED_EVIDENCE)

@@ -245,6 +245,10 @@ Remove unused provider keys from `backend/.env`; pass only needed variables in `
 ### T-23 Retrieval quality baseline
 Only after approved passages exist: measure top-3 hit rate on the in-scope eval set; consider query normalisation and Typesense options. **Files:** `typesense_store.py`, `typesense_schema.py`, evals. **Depends:** T-07, passages. **Effort:** 4 h. **Owner:** CC. **Needs approval** for any schema/collection change.
 **Update 16 Dec 2026 (M1):** on the synthetic set, production Typesense query settings scored recall@5 0.160 vs 0.800 for the in-process keyword retriever, because natural-language questions are matched with all-token semantics and right-to-left token dropping. Query-parameter tuning can now be measured on synthetic data before approved passages exist; changing production search behaviour still needs a measured before/after.
+**Update 16 Dec 2026 (M3):** `/questions` now searches with the understood
+content text; on the synthetic set Typesense recall@5 rose from 0.16 to 0.52 and
+no-answer accuracy from 0.14 to 0.43 with default settings. Remaining: measure on a
+development medical corpus; revisit `drop_tokens_mode` and stopword handling there.
 
 ## Not in v0.1 (P2, blocked until P0 gates pass)
 

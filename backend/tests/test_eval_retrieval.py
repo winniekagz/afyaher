@@ -144,3 +144,23 @@ def test_typesense_search_uses_production_query_field_and_returns_ids():
 def test_typesense_search_rejects_malformed_responses(response):
     with pytest.raises(TypesenseClientError):
         asyncio.run(typesense_search(_client(response), "afyaher_eval_x", "q", 5))
+
+
+def test_typesense_search_passes_extra_parameters_without_overriding_defaults():
+    client = _client({"hits": []})
+    asyncio.run(
+        typesense_search(
+            client, "afyaher_eval_x", "q", 3, {"drop_tokens_mode": "left_to_right"}
+        )
+    )
+    params = client.collections.collection.documents.params
+    assert params["drop_tokens_mode"] == "left_to_right"
+    assert params["query_by"] == "passage" and params["per_page"] == 3
+
+
+def test_query_modes_strip_framing_and_fall_back_when_empty():
+    from evals.compare_queries import QUERY_MODES
+
+    assert QUERY_MODES["raw"]("How often does it turn?") == "How often does it turn?"
+    assert QUERY_MODES["content"]("How often does the lamp turn?") == "often lamp turn"
+    assert QUERY_MODES["content"]("what is it?") == "what is it?"
