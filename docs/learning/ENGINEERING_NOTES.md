@@ -3,6 +3,79 @@
 One short entry per milestone: the problem, how the solution works, one trade-off,
 how to run it yourself and one exercise. Newest first.
 
+## Answer quality: from "finds the right passage" to "says the right thing" (16 Dec 2026)
+
+**Problem.** Development answers were accurate quotes but poor answers: "Can an
+ovarian cyst be cancer?" opened with "the prognosis is usually poor"; "What is
+ovarian torsion?" included "OT is more likely to occur on the right."
+
+**Passage retrieval vs answer extraction.** Retrieval (`dev_retrieval.py`) picks
+*passages*: chunks of a few paragraphs, ranked by BM25 word overlap. Extraction
+(`dev_answers.py`) picks *sentences* inside those passages and orders them. The
+traces showed retrieval recall of 1.0 on every case: the right passages were
+always there. Every failure was in extraction, ranking or ordering. A relevant
+passage can still yield a poor answer because it contains many sentences, and
+the one that shares the most words with the question is often not the one that
+answers it.
+
+**Ranking vs reranking.** *Ranking* here is a hand-written score: one number per
+sentence from visible parts (question concepts matched, answer shape, section,
+audience...). *Reranking* usually means a second, learned model (a cross-encoder)
+that reads question and sentence together and re-scores the top candidates. It
+understands meaning, not just shared words. We did not add one: it is a new
+dependency and model, which this milestone excluded.
+
+**How it works now.** `trace_sentences` scores every sentence and records why;
+`_select` picks and orders. The fixes, each aimed at a traced mechanism:
+- *Concepts, not words*: "cancer" and its synonyms (benign, malignant) count once,
+  so "malignant ... cancer" no longer beats "most cysts are benign".
+- *Strict definition pattern*: "X is defined as / is a / are growths", but not
+  "X is more likely / is unknown / is suspected".
+- *Context completion*: a sentence that leans on the previous one ("..., this is
+  considered an emergency") is shown together with it, or not at all.
+- *Ordering*: a definition leads a "what is" answer; a conditional or subset
+  sentence ("If a cyst is suspected to be malignant...") is kept but never first.
+- *Passage signals as tie-breakers*: section, rank and audience (±0.3) no longer
+  outweigh what the sentence itself says.
+- *Abstain on partial matches*: the first sentence must cover at least half of
+  the question's concepts (the whole answer, for two-part questions).
+
+**How coverage is measured.** Each synthetic case lists `required` phrases (facts
+that must appear) and `supports` phrases (sentences that count as answering).
+Coverage = required found / required. Sentence precision = selected sentences that
+match a `supports` phrase / selected. Citation integrity = each key point is a
+verbatim span of the passage it cites. These are automatic. Whether an answer is
+calm, readable, complete for a lay reader or appropriately alarming are
+*editorial* judgements, recorded by a person, not computed.
+
+**What deterministic extraction cannot solve.**
+- *Meaning vs words*: "Lanterns ... often share it" matches "how common" through
+  the word "often" but is about causes.
+- *Paraphrase*: "Do cysts go away on their own?" abstains because the source says
+  "resolve spontaneously".
+- *Register*: it can only quote, so clinician-level wording stays clinician-level.
+- *Source gaps*: "Does removing one ovary cause infertility?" has no sentence that
+  answers it directly in the torsion source; no ranking can fix that.
+- *Tuning drift*: every weight is a judgement fitted to a small sample; a change
+  that helps one question can hurt another (see the 24-question comparison in
+  PROGRESS).
+
+**Trade-off.** Hand-written rules are transparent and testable: every decision
+can be traced and every rule has a test. But they generalise only as far as the
+patterns they encode.
+
+**Run it.**
+```bash
+cd backend
+uv run --frozen python -m evals.run_answers --output /tmp/answers.json   # synthetic metrics
+uv run --frozen python -m scripts.trace_dev_answer pcos "How is PCOS treated?"  # local library, prints only
+```
+
+**Exercise.** In `trace_dev_answer` output for "What are the symptoms of ovarian
+torsion?", find why the lead sentence is about timing rather than symptoms. Which
+score part would you change, and which synthetic case would you add first to show
+the change helps?
+
 ## M4: the answered-response contract (16 Dec 2026)
 
 **Problem.** The API could only say "no answer". An answer needs a shape that makes

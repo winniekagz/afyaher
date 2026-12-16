@@ -1,0 +1,82 @@
+{
+  "note": "FICTIONAL, NON-MEDICAL. An invented harbour of lanterns. Topic names are routing labels only; no sentence here is health information.",
+  "sources": [
+    {
+      "source": {
+        "id": "synthetic-harbour-guide",
+        "topics": ["pcos"],
+        "title": "Harbour lantern guide (fictional)",
+        "publisher": "Fictional Harbour Society",
+        "url": "https://example.invalid/harbour-guide",
+        "licence": "Synthetic fixture",
+        "retrieved_on": "2026-12-16",
+        "file": "synthetic",
+        "format": "text",
+        "audience": "public"
+      },
+      "sections": [
+        ["Introduction", "PCOS is a lantern condition in which the harbour lights flicker at dusk. It is common among lanterns in the old harbour, affecting about one in ten. Keepers usually notice it during the winter storms."],
+        ["Causes", "The exact cause of PCOS is unknown, but sea salt and strong winds both contribute. Lanterns made in the same workshop often share it."],
+        ["Treatment", "Regular polishing is the cornerstone of PCOS management. Many keepers also replace worn wicks every season. Care is tailored to each lantern."],
+        ["Differences", "PCOS and ovarian cysts are different conditions: PCOS changes how the light flickers, while an ovarian cyst is a bubble in the glass."]
+      ]
+    },
+    {
+      "source": {
+        "id": "synthetic-keepers-review",
+        "topics": ["pcos"],
+        "title": "A review of lantern keeping (fictional)",
+        "publisher": "Fictional Keepers Quarterly",
+        "url": "https://example.invalid/keepers-review",
+        "licence": "Synthetic fixture",
+        "retrieved_on": "2026-12-16",
+        "file": "synthetic",
+        "format": "text",
+        "audience": "research"
+      },
+      "sections": [
+        ["Treatment and Management", "Several complementary approaches have been suggested for the management and treatment of PCOS. Brass tonic, a rare harbour compound that blocks the conversion of soot into ash, is another treatment used to reduce flicker. Considering polishing, healthcare providers should know about the myths that surround lantern care."],
+        ["Treatment and Management › Copper polish", "Copper polish is applied to the lantern frame. Due to these effects it is an effective treatment for the flicker of PCOS lanterns."]
+      ]
+    },
+    {
+      "source": {
+        "id": "synthetic-glassworks-notes",
+        "topics": ["ovarian-cysts"],
+        "title": "Glassworks notes on lantern glass (fictional)",
+        "publisher": "Fictional Glassworks Guild",
+        "url": "https://example.invalid/glassworks",
+        "licence": "Synthetic fixture",
+        "retrieved_on": "2026-12-16",
+        "file": "synthetic",
+        "format": "text",
+        "audience": "clinician"
+      },
+      "sections": [
+        ["Overview", "An ovarian cyst is a small bubble trapped in harbour glass. Most ovarian cysts are benign and fade on their own within a few seasons."],
+        ["Prognosis", "If an ovarian cyst is suspected to be malignant, the outlook for the lantern is usually poor because cancer in lantern glass is found late in the season."],
+        ["Etiology", "Although most ovarian cysts are benign, older glass carries the greatest risk, and old lanterns with any cyst should be checked by a glazier every season. Rarely, frosted cysts become malignant in 1 to 2% of lanterns."]
+      ]
+    },
+    {
+      "source": {
+        "id": "synthetic-twist-handbook",
+        "topics": ["ovarian-torsion"],
+        "title": "Lantern chain handbook (fictional)",
+        "publisher": "Fictional Chainmakers",
+        "url": "https://example.invalid/twist-handbook",
+        "licence": "Synthetic fixture",
+        "retrieved_on": "2026-12-16",
+        "file": "synthetic",
+        "format": "text",
+        "audience": "clinician",
+        "search_aliases": {"OT": "ovarian torsion"}
+      },
+      "sections": [
+        ["Introduction", "Ovarian torsion (OT) accounts for a few of all harbour call-outs. Due to the risk of the flame going out, this is considered an emergency for the lantern. Anatomically, OT is defined as the twisting of a lantern around its chain, which stops the oil flowing."],
+        ["Pathophysiology", "OT is more likely to occur on the right hook. OT is more likely to occur when a lantern carries a heavy weight."],
+        ["Management", "Untwisting the chain quickly is the usual repair for ovarian torsion. Keepers should act within the hour, because the flame can go out."]
+      ]
+    }
+  ]
+}

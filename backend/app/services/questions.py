@@ -12,7 +12,7 @@ from app.schemas.questions import (
     QuestionStatus,
 )
 from app.schemas.retrieval import RetrievalStatus
-from app.services.dev_answers import compose_dev_answer
+from app.services.dev_answers import DEV_SEARCH_LIMIT, compose_dev_answer
 from app.services.dev_retrieval import DevIndex, DevLibraryError
 from app.services.knowledge import APPROVED_PASSAGES_FILE, SOURCES_DIR
 from app.services.knowledge_search import (
@@ -105,7 +105,6 @@ def _outcome(request: EducationalRequest, reason: QuestionReason) -> QuestionRes
     )
 
 
-DEV_SEARCH_LIMIT = 40
 _dev_cache: dict[tuple[Path, int], DevIndex] = {}
 
 

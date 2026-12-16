@@ -62,3 +62,42 @@ token-dropping modes; writes `results/query_grid_synthetic_v1.json`.
 Copy the layout of `datasets/synthetic_v1/` (`registry.json`, `passages/*.json`,
 `queries.json`). Keep it synthetic until a clinician-reviewed medical set exists;
 a medical golden set needs clinical sign-off before its results are quoted.
+
+## Answer quality (development answers, ADR-01)
+
+```bash
+uv run python -m evals.run_answers      # writes baselines/answers_synthetic_v1.json
+```
+
+Runs screen → understand → search → compose exactly as the API does, on
+`datasets/answers_synthetic_v1/` (an invented harbour of lanterns; topic names are
+routing labels only). The loader refuses any source that is not `synthetic-*`,
+on a `.invalid` URL and licensed `Synthetic fixture`, so real or development
+sources cannot enter it. Reports contain the selected sentences, which are
+fictional.
+
+Cases cover definition, causes, management overview, comparison, multiple
+passages, irrelevant secondary facts, alarming-but-conditional statements,
+missing antecedents and insufficient evidence.
+
+| Metric (automatic) | Meaning |
+| --- | --- |
+| `retrieval_recall@5` | Relevant passages (source + section) in the first 5 results |
+| `sentence_precision` | Selected sentences matching a `supports` phrase / selected |
+| `coverage` | `required` phrases found in the answer / required |
+| `lead_accuracy` | First key point contains the case's `lead` phrase |
+| `citation_integrity` | Key points that are verbatim spans of their cited passage |
+| `forbidden_hits` | `forbidden` phrases that appeared (irrelevant or unsafe) |
+| `unresolved_antecedents` | Key points whose first sentence leans on missing context |
+| `false_abstentions` / `abstention_accuracy` | Answerable cases refused / unanswerable cases refused |
+
+**Human editorial assessment (not automatic):** tone and alarm level for a lay
+reader, readability, whether qualifications and risks are kept in context, and
+completeness. Record these by reading the `points` in the report; do not infer
+them from the numbers.
+
+`tests/test_eval_answers.py` compares the report exactly with the baseline and
+asserts the safety invariants (citation integrity 1.0, no forbidden phrases, no
+unresolved antecedents, every unanswerable case refused, risk kept but not
+leading). `results/answers_synthetic_v1_before_m2.json` is the report from the
+builder before the answer-quality changes.

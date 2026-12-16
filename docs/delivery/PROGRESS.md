@@ -2,6 +2,74 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: extractive answer quality (brief "AfyaHer M2 — Extractive Answer Quality")
+
+Named after the brief; not the earlier M2 (question understanding).
+
+- **Diagnosis** (local traces via `scripts/trace_dev_answer.py`, which prints only):
+  retrieval recall was 1.0; all three reported failures came after retrieval.
+  Cyst/cancer: *ranking*, because each cancer synonym counted separately and the
+  rank bonus broke the tie. Torsion definition: *extraction*, because the
+  definition pattern accepted "OT is more likely…". PCOS treatment: *ranking +
+  extraction*, because "treated" did not match "management", the research −1
+  outweighed relevance, and "Due to these effects…" was shown without context.
+- **Changes** (`app/services/dev_answers.py`, no new dependency or model):
+  - Question concepts with synonyms counted once.
+  - Strict definition pattern.
+  - Context completion: a back-reference is shown with its preceding sentence or
+    not at all; a placeholder "it's … for/to" needs none.
+  - Ordering: definition first for "what is"; conditional or subset sentences
+    never lead but are kept.
+  - Section, rank and audience (now ±0.3, was ±1) are tie-breakers. A definition
+    question keeps the full section weight.
+  - Penalties for speculative wording ("has been suggested", "might") and for
+    advice addressed to clinicians.
+  - Framing verbs ignored; mild sentence-length normalisation.
+  - Abstain when the first sentence covers under half of the question's
+    concepts; for two-part questions, the whole answer.
+  - Safety gates unchanged: dose, meta and dangling filters, development-only
+    grounding, flag off by default.
+- **Synthetic evaluation** `evals/datasets/answers_synthetic_v1` (12 cases, 9
+  categories), same runner for before and after:
+
+  | Metric | Before | After |
+  | --- | --- | --- |
+  | retrieval recall@5 | 1.0 | 1.0 |
+  | sentence precision | 0.733 | 0.942 |
+  | coverage | 1.0 | 1.0 |
+  | lead accuracy | 0.778 | 1.0 |
+  | citation integrity | 1.0 | 1.0 |
+  | forbidden hits | 4 | 0 |
+  | unresolved antecedents | 4 | 0 |
+  | false abstentions | 0 | 0 |
+  | abstention accuracy | 0.5 | 1.0 |
+
+  Reports: `evals/results/answers_synthetic_v1_before_m2.json` and
+  `evals/baselines/answers_synthetic_v1.json`. The synthetic set was written
+  while diagnosing these failures, so it measures the fixed mechanisms and is
+  not an independent test.
+- **Local library, 24 realistic questions, old vs new first sentence** (my
+  editorial reading, not clinical review):
+  - Better: 9 (PCOS diagnosis, treatment, symptoms, prevalence; cyst definition
+    and cancer; torsion definition; fibroids cancer and treatment).
+  - About the same: 11.
+  - Worse: 2. "How are ovarian cysts treated?" now leads with a pregnancy-subset
+    sentence. "Symptoms of ovarian torsion" leads with a timing sentence.
+  - Abstains: 2. "Do ovarian cysts go away on their own?" is new: the source says
+    "resolve spontaneously". "Can torsion happen again?" also abstained before.
+- **Still unsolved by deterministic extraction:**
+  - Paraphrase gaps.
+  - Lexical coincidence ("often share it").
+  - Clinician register.
+  - Source gaps: no direct answer to "does removing one ovary cause infertility"
+    in the torsion source.
+- **Open editorial choice for the owner:** how much source audience
+  (public / clinician / research) should influence ranking. Now a ±0.3
+  tie-breaker.
+- Verified: `uv run --frozen pytest -q` → 727 passed, 2 xfailed; ruff clean.
+  `DEV_EVIDENCE_ENABLED` still defaults to false (tested). No question is
+  logged or stored.
+
 ## 16 Dec 2026: development answers on /questions (ADR-01, local flag)
 
 - `app/services/dev_answers.py`: extractive answer builder. Picks up to 4 exact
