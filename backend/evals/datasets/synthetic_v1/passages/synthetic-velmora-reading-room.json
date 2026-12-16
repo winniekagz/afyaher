@@ -1,0 +1,77 @@
+{
+  "source_id": "synthetic-velmora-reading-room",
+  "content_scope": "development_only",
+  "max_chars": 400,
+  "passages": [
+    {
+      "id": "synthetic-velmora-reading-room-p0",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 0,
+      "text": "The Velmora reading room lends books for three weeks, and a loan can be renewed once at the desk."
+    },
+    {
+      "id": "synthetic-velmora-reading-room-p1",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 1,
+      "text": "Rare manuscripts may only be read under supervision in the quiet room, and readers must wear cotton gloves."
+    },
+    {
+      "id": "synthetic-velmora-reading-room-p2",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 2,
+      "text": "Damaged bindings are repaired in the restoration workshop using wheat-starch paste and linen thread."
+    },
+    {
+      "id": "synthetic-velmora-reading-room-p3",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 3,
+      "text": "The reading room is open from ten until seven, Tuesday to Saturday."
+    },
+    {
+      "id": "synthetic-velmora-reading-room-p4",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 4,
+      "text": "Readers who return books late pay a small fine of one copper coin per day."
+    },
+    {
+      "id": "synthetic-velmora-reading-room-p5",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 5,
+      "text": "Oil lamps were replaced by electric lights after a candle fire damaged the map collection."
+    },
+    {
+      "id": "synthetic-velmora-reading-room-p6",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 6,
+      "text": "The map collection includes the oldest known chart of the island's coastline, drawn by a ship's navigator."
+    },
+    {
+      "id": "synthetic-velmora-reading-room-p7",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 7,
+      "text": "Membership is free for island residents; visitors pay a modest annual subscription."
+    },
+    {
+      "id": "synthetic-velmora-reading-room-p8",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 8,
+      "text": "Silence is expected in the main hall, but quiet conversation is allowed in the courtyard garden."
+    },
+    {
+      "id": "synthetic-velmora-reading-room-p9",
+      "source_id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "position": 9,
+      "text": "Volunteers transcribe old parish letters so that their contents can be searched by future readers."
+    }
+  ]
+}

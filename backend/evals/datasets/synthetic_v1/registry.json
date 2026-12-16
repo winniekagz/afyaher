@@ -1,0 +1,73 @@
+{
+  "topic": "pcos",
+  "sources": [
+    {
+      "id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "title": "SYNTHETIC EVALUATION FIXTURE: Velmora Harbour (fictional, not medical content)",
+      "publisher": "AfyaHer evaluation fixtures (not a real publisher)",
+      "url": "https://afyaher-fixtures.invalid/synthetic-velmora-harbour",
+      "evidence_type": "synthetic_fixture",
+      "content_scope": "development_only",
+      "publication_date": null,
+      "last_verified_date": null,
+      "clinical_review_status": "not_reviewed",
+      "ingestion_permission": "not_verified",
+      "license": null,
+      "authorization_reference": null,
+      "authorization_date": null,
+      "ingestion_status": "metadata_only"
+    },
+    {
+      "id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "title": "SYNTHETIC EVALUATION FIXTURE: Velmora Orchards (fictional, not medical content)",
+      "publisher": "AfyaHer evaluation fixtures (not a real publisher)",
+      "url": "https://afyaher-fixtures.invalid/synthetic-velmora-orchards",
+      "evidence_type": "synthetic_fixture",
+      "content_scope": "development_only",
+      "publication_date": null,
+      "last_verified_date": null,
+      "clinical_review_status": "not_reviewed",
+      "ingestion_permission": "not_verified",
+      "license": null,
+      "authorization_reference": null,
+      "authorization_date": null,
+      "ingestion_status": "metadata_only"
+    },
+    {
+      "id": "synthetic-velmora-observatory",
+      "topic": "pcos",
+      "title": "SYNTHETIC EVALUATION FIXTURE: Velmora Observatory (fictional, not medical content)",
+      "publisher": "AfyaHer evaluation fixtures (not a real publisher)",
+      "url": "https://afyaher-fixtures.invalid/synthetic-velmora-observatory",
+      "evidence_type": "synthetic_fixture",
+      "content_scope": "development_only",
+      "publication_date": null,
+      "last_verified_date": null,
+      "clinical_review_status": "not_reviewed",
+      "ingestion_permission": "not_verified",
+      "license": null,
+      "authorization_reference": null,
+      "authorization_date": null,
+      "ingestion_status": "metadata_only"
+    },
+    {
+      "id": "synthetic-velmora-reading-room",
+      "topic": "pcos",
+      "title": "SYNTHETIC EVALUATION FIXTURE: Velmora Reading Room (fictional, not medical content)",
+      "publisher": "AfyaHer evaluation fixtures (not a real publisher)",
+      "url": "https://afyaher-fixtures.invalid/synthetic-velmora-reading-room",
+      "evidence_type": "synthetic_fixture",
+      "content_scope": "development_only",
+      "publication_date": null,
+      "last_verified_date": null,
+      "clinical_review_status": "not_reviewed",
+      "ingestion_permission": "not_verified",
+      "license": null,
+      "authorization_reference": null,
+      "authorization_date": null,
+      "ingestion_status": "metadata_only"
+    }
+  ]
+}

@@ -2,6 +2,43 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: M1 retrieval evaluation baseline (branch `m1-retrieval-eval`)
+
+Addresses F-16 (partly), T-07 (retrieval part), T-23 (synthetic baseline), ADR-09.
+
+- Added `backend/evals/`: synthetic non-medical dataset `synthetic_v1` (40 passages,
+  4 sources, 32 questions: 12 keyword, 4 near-duplicate, 9 paraphrase, 7 no-answer),
+  loader that refuses non-synthetic or production-eligible sources, pure metrics
+  (recall@k, MRR, answerable-empty rate, no-answer accuracy), keyword and Typesense
+  adapters, CLI runner, committed baselines. See [evals/README](../../backend/evals/README.md).
+- App change: `TEXT_QUERY_BY` constant in `typesense_store.py` (production behaviour
+  unchanged; shared with the evaluation adapter so they cannot drift).
+- Typesense evaluation used an isolated `afyaher_eval_synthetic_v1` collection on
+  the local server (version 30.2); the guard refuses the production collection.
+- **Measured (actual runs):**
+
+  | Retriever | recall@1 | recall@5 | MRR | paraphrase recall@5 | no-answer accuracy |
+  | --- | --- | --- | --- | --- | --- |
+  | keyword (`retrieval.py`) | 0.600 | 0.800 | 0.690 | 0.444 | 0.000 |
+  | Typesense, production query settings | 0.160 | 0.160 | 0.160 | 0.111 | 0.143 |
+
+- **Finding (new, affects `/questions` once passages exist):** with production
+  settings Typesense performs much worse than the keyword scorer on
+  natural-language questions (all-token matching with right-to-left token dropping).
+  Verified directly: the full question misses the right passage; `ferry Port Ansel`
+  finds it. Tracked under T-23. Not changed in this milestone.
+- Commands from `backend/`:
+
+  | Command | Result |
+  | --- | --- |
+  | `uv run --frozen python -m evals.run_retrieval --retriever keyword` | report written; table above |
+  | `uv run --frozen python -m evals.run_retrieval --retriever typesense` | report written; table above |
+  | `uv run --frozen pytest -q` | **535 passed, 3 xfailed**, 1 existing warning (47 new tests) |
+  | `uv run --frozen ruff check .` / `ruff format --check .` | all checks passed / 63 files formatted |
+
+- Not done: Typesense baseline is not CI-checked (needs a server); no medical data;
+  no embeddings or Ollama. Learning notes: [ENGINEERING_NOTES](../learning/ENGINEERING_NOTES.md).
+
 ## 16 Dec 2026: Phase 0 repository readiness (branch `m1-retrieval-eval`)
 
 - **Frontend submodule:** the root points at frontend `a685911`, on

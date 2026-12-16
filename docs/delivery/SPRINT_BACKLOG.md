@@ -91,7 +91,7 @@ approval (marked **needs approval**); do not mark anything clinically approved.
 ### T-07 Evaluation harness and golden sets
 - **Problem:** F-16: no measured quality.
 - **Outcome:** `backend/evals/` with JSONL suites and a runner as in [AI_EVALUATIONS.md](../quality/AI_EVALUATIONS.md); CI job fails on safety regressions; prints a metrics table.
-- **Status:** Not started.
+- **Status:** Partial (16 Dec 2026, M1): `backend/evals/` retrieval harness, synthetic dataset, recall@k/MRR/no-answer metrics and a CI-checked keyword baseline. Safety, citation and answer suites not started.
 - **Files:** `backend/evals/**` (new), `backend/pyproject.toml` (marker only), `.github/workflows/backend.yml` (one step).
 - **Depends:** T-06 (cases); T-05 for answer suites.
 - **Acceptance:** `uv run pytest -m eval` runs red-flag, personal, insufficient-evidence, injection and citation-integrity suites; report lists counts; no real patient text.
@@ -244,6 +244,7 @@ Remove unused provider keys from `backend/.env`; pass only needed variables in `
 
 ### T-23 Retrieval quality baseline
 Only after approved passages exist: measure top-3 hit rate on the in-scope eval set; consider query normalisation and Typesense options. **Files:** `typesense_store.py`, `typesense_schema.py`, evals. **Depends:** T-07, passages. **Effort:** 4 h. **Owner:** CC. **Needs approval** for any schema/collection change.
+**Update 16 Dec 2026 (M1):** on the synthetic set, production Typesense query settings scored recall@5 0.160 vs 0.800 for the in-process keyword retriever, because natural-language questions are matched with all-token semantics and right-to-left token dropping. Query-parameter tuning can now be measured on synthetic data before approved passages exist; changing production search behaviour still needs a measured before/after.
 
 ## Not in v0.1 (P2, blocked until P0 gates pass)
 

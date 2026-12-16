@@ -1,0 +1,77 @@
+{
+  "source_id": "synthetic-velmora-orchards",
+  "content_scope": "development_only",
+  "max_chars": 400,
+  "passages": [
+    {
+      "id": "synthetic-velmora-orchards-p0",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 0,
+      "text": "The Velmora orchards grow pears, plums and a small red apple called the ember apple."
+    },
+    {
+      "id": "synthetic-velmora-orchards-p1",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 1,
+      "text": "Harvest begins when the first ember apples drop on their own, usually in the second week of autumn."
+    },
+    {
+      "id": "synthetic-velmora-orchards-p2",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 2,
+      "text": "The orchard festival ends with a lantern parade between the rows of plum trees and a shared supper in the pressing barn."
+    },
+    {
+      "id": "synthetic-velmora-orchards-p3",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 3,
+      "text": "Irrigation channels carry water from the Silver Brook to the lower terraces; the sluice gates are opened at dawn."
+    },
+    {
+      "id": "synthetic-velmora-orchards-p4",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 4,
+      "text": "Beekeepers place their hives at the edge of the pear rows in spring so that the blossom is pollinated."
+    },
+    {
+      "id": "synthetic-velmora-orchards-p5",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 5,
+      "text": "A late frost can blacken the blossom overnight, so growers light small smudge fires when the sky is clear and still."
+    },
+    {
+      "id": "synthetic-velmora-orchards-p6",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 6,
+      "text": "Pickers are paid by the basket, and a full basket of plums weighs about the same as a sack of flour."
+    },
+    {
+      "id": "synthetic-velmora-orchards-p7",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 7,
+      "text": "Cider from the ember apple is aged in oak barrels for one winter before it is sold."
+    },
+    {
+      "id": "synthetic-velmora-orchards-p8",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 8,
+      "text": "The orchard shop is open from nine until five every day during harvest and only at weekends in winter."
+    },
+    {
+      "id": "synthetic-velmora-orchards-p9",
+      "source_id": "synthetic-velmora-orchards",
+      "topic": "pcos",
+      "position": 9,
+      "text": "Old trees are grafted with young shoots so that the ember apple variety is not lost."
+    }
+  ]
+}

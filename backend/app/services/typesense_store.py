@@ -31,6 +31,10 @@ from app.services.evidence_passages import (
 )
 from app.services.typesense_schema import collection_schema
 
+# The only full-text field production search queries. Evaluation runners import
+# this so measured keyword behaviour cannot drift from the request path.
+TEXT_QUERY_BY = "passage"
+
 
 class TypesenseUnavailable(RuntimeError):
     """Raised for missing configuration or an unavailable Typesense service."""
@@ -142,7 +146,7 @@ class TypesenseKnowledgeStore:
                 ].documents.search(
                     {
                         "q": "*",
-                        "query_by": "passage",
+                        "query_by": TEXT_QUERY_BY,
                         "filter_by": "approval_status:=approved",
                         "per_page": 250,
                         "page": page,
@@ -186,7 +190,7 @@ class TypesenseKnowledgeStore:
             result = await self.client.collections[self.collection].documents.search(
                 {
                     "q": query,
-                    "query_by": "passage",
+                    "query_by": TEXT_QUERY_BY,
                     "filter_by": (
                         f"topic:={topic.value} && approval_status:="
                         f"{PassageReviewStatus.APPROVED.value}"

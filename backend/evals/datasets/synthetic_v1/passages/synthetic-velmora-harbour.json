@@ -1,0 +1,77 @@
+{
+  "source_id": "synthetic-velmora-harbour",
+  "content_scope": "development_only",
+  "max_chars": 400,
+  "passages": [
+    {
+      "id": "synthetic-velmora-harbour-p0",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 0,
+      "text": "The Velmora harbour ferry leaves for Port Ansel at seven in the morning and returns at six in the evening. Tickets are sold at the kiosk beside the north pier."
+    },
+    {
+      "id": "synthetic-velmora-harbour-p1",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 1,
+      "text": "During winter storms the ferry service is suspended, and the harbour master raises a red flag on the signal mast to show that no crossings will run."
+    },
+    {
+      "id": "synthetic-velmora-harbour-p2",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 2,
+      "text": "The lighthouse on Gull Point was built from grey granite in the year of the long drought. Its lamp turns once every twelve seconds."
+    },
+    {
+      "id": "synthetic-velmora-harbour-p3",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 3,
+      "text": "Fishing boats return to the south quay before noon so that the morning catch can be auctioned in the covered market."
+    },
+    {
+      "id": "synthetic-velmora-harbour-p4",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 4,
+      "text": "The harbour master keeps a tide table pinned inside the customs hut. High tide arrives roughly fifty minutes later each day."
+    },
+    {
+      "id": "synthetic-velmora-harbour-p5",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 5,
+      "text": "Visitors who moor private sailing boats pay a mooring fee of four silver marks per night, collected by the harbour office."
+    },
+    {
+      "id": "synthetic-velmora-harbour-p6",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 6,
+      "text": "The harbour office is open from eight until four on weekdays and closed on festival days."
+    },
+    {
+      "id": "synthetic-velmora-harbour-p7",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 7,
+      "text": "Rope makers on Tarry Lane twist hemp into mooring lines; a full coil takes two days to finish."
+    },
+    {
+      "id": "synthetic-velmora-harbour-p8",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 8,
+      "text": "Seals often rest on the breakwater rocks in late summer. Visitors are asked to keep a distance of twenty paces."
+    },
+    {
+      "id": "synthetic-velmora-harbour-p9",
+      "source_id": "synthetic-velmora-harbour",
+      "topic": "pcos",
+      "position": 9,
+      "text": "In thick fog the lighthouse keeper sounds a brass horn every minute until the fog lifts."
+    }
+  ]
+}

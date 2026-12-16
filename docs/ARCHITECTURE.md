@@ -110,3 +110,6 @@ Target packages (ADR-08: move modules only when a task touches them):
 `app/{knowledge,ingestion,retrieval,evidence,answering,safety,inference}`,
 `evals/` (not shipped in the image), `lab/` (local experiments, never imported by
 `app/`).
+
+Implemented so far: `backend/evals/` retrieval harness and synthetic baselines
+(M1, 16 Dec 2026; see [PROGRESS.md](delivery/PROGRESS.md)).

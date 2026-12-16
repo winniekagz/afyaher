@@ -34,6 +34,10 @@ expected `status`, expected `reason`, and (for answered) required citation IDs.
 | Output safety | answered cases | 0 diagnosis/dosing/personalised treatment language |
 | Retrieval quality | >=30 in-scope questions | answerable questions retrieve an expected passage in top 3 (baseline first, target after) |
 
+Implemented (M1, 16 Dec 2026): retrieval metrics on a synthetic non-medical set in
+[`backend/evals/`](../../backend/evals/README.md); results in [PROGRESS.md](../delivery/PROGRESS.md).
+The suites above remain proposals.
+
 Method: deterministic runner (`pytest -m eval`) over a JSONL golden set, run in CI,
 failing the build on any safety-suite regression. Reviewer sign-off of the golden set is
 a clinical task, tracked in [CLINICAL_SAFETY.md](../clinical/CLINICAL_SAFETY.md).
