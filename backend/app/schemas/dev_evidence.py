@@ -23,6 +23,7 @@ DEV_SCOPE = "development_unreviewed"
 class DevSourceFormat(StrEnum):
     BIOC_JSON = "bioc_json"  # NCBI BioC API output for PMC open-access articles
     HTML = "html"  # a page saved from a browser
+    TEXT = "text"  # plain text; "#" lines are headings, blank lines split paragraphs
 
 
 class DevSource(BaseModel):

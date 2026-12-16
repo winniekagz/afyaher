@@ -11,6 +11,7 @@ from app.services.dev_sources import (
     build_passages,
     parse_bioc,
     parse_html,
+    parse_text,
     passages_for_source,
 )
 
@@ -170,3 +171,31 @@ def test_dev_passage_cannot_claim_another_scope():
     data = passage.model_dump() | {"scope": "production"}
     with pytest.raises(ValidationError):
         DevPassage.model_validate(data)
+
+
+TEXT = """Preamble without a heading is ignored.
+
+# Introduction
+
+Lanterns glow
+across two lines.
+
+## Wicks
+
+Wicks are woven.
+
+# References
+
+Smith 2020.
+"""
+
+
+def test_text_uses_markdown_headings_and_joins_wrapped_lines():
+    assert parse_text(TEXT) == [
+        ("Introduction", "Lanterns glow across two lines."),
+        ("Introduction › Wicks", "Wicks are woven."),
+    ]
+
+
+def test_text_exclusions_apply_to_nested_headings():
+    assert parse_text(TEXT, exclude=["Introduction"]) == []

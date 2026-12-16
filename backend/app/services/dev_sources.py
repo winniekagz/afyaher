@@ -5,6 +5,7 @@ Retrieved documents are untrusted data: text is only split, never interpreted.
 """
 
 import json
+import re
 from collections.abc import Iterable
 from hashlib import sha256
 from html.parser import HTMLParser
@@ -158,6 +159,28 @@ def parse_html(raw: str, exclude: Iterable[str] = ()) -> list[Section]:
     ]
 
 
+def parse_text(raw: str, exclude: Iterable[str] = ()) -> list[Section]:
+    """Plain text where "#", "##", ... lines are headings (Markdown style)."""
+    exclude = tuple(exclude)
+    headings: dict[int, str] = {}
+    sections: list[Section] = []
+    for block in re.split(r"\n\s*\n", raw):
+        block = block.strip()
+        heading = re.fullmatch(r"(#{1,6})\s+(.+)", block)
+        if heading:
+            level = len(heading.group(1))
+            headings = {k: v for k, v in headings.items() if k < level}
+            headings[level] = " ".join(heading.group(2).split())
+            continue
+        text = " ".join(block.split())
+        if not text or not headings:
+            continue
+        path = [headings[k] for k in sorted(headings)]
+        if not _excluded(path, exclude):
+            sections.append((" › ".join(path), text))
+    return sections
+
+
 def _passage_id(source_id: str, text: str) -> str:
     return f"{source_id}-p-{sha256(text.encode()).hexdigest()[:12]}"
 
@@ -207,7 +230,11 @@ def passages_for_source(source: DevSource, directory: Path) -> list[DevPassage]:
         raw = path.read_text("utf-8")
     except OSError as error:
         raise DevSourceError(f"{source.id}: cannot read {source.file}") from error
-    parse = parse_bioc if source.format is DevSourceFormat.BIOC_JSON else parse_html
+    parse = {
+        DevSourceFormat.BIOC_JSON: parse_bioc,
+        DevSourceFormat.HTML: parse_html,
+        DevSourceFormat.TEXT: parse_text,
+    }[source.format]
     sections = parse(raw, source.exclude_headings)
     if not sections:
         raise DevSourceError(f"{source.id}: no body text found in {source.file}")
