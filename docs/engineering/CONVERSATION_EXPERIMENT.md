@@ -1,0 +1,271 @@
+# Conversation and WhatsApp experiment
+
+Status: **experiment, disabled by default, not approved for real users.** WhatsApp
+and native apps are listed as out of scope in `CLAUDE.md` and `docs/PRD.md`. This
+experiment exists because the owner asked for it on 16 Dec 2026. The scope change
+itself is recorded as Proposed (ADR-11 to ADR-13 in `docs/delivery/DECISION_LOG.md`)
+and is not accepted.
+
+What works offline today:
+- the channel-independent contract and router;
+- guided flows (greeting, help, menu, topic choice);
+- urgent interruption, using the existing provisional rules;
+- personal-advice and scope refusals, using the existing question screen;
+- a fictional mock evidence service with failure and timeout handling;
+- Twilio webhook authentication;
+- a Dialogflow ES adapter, tested only against a fake transport;
+- temporary in-memory state.
+
+Not done, because each step needs the owner's accounts and approval:
+- connecting the Twilio sandbox;
+- opening a public tunnel;
+- making live Dialogflow calls;
+- using the real evidence engine.
+
+## Components
+
+| File | Role |
+| --- | --- |
+| `app/schemas/conversation.py` | `ConversationRequest` / `ConversationReply`, shared by every channel |
+| `app/services/conversation/router.py` | The one place where decisions are made |
+| `app/services/conversation/intents.py` | `LocalIntentRecognizer` (default) and `DialogflowRecognizer` |
+| `app/services/conversation/state.py` | In-memory, expiring, capped state; holds no message text |
+| `app/services/conversation/evidence.py` | `EvidenceService` protocol and `MockEvidenceService` (fiction) |
+| `app/services/conversation/twilio.py` | Signature check, form parsing, sender hashing, TwiML |
+| `app/api/v1/conversation.py` | Thin adapters: `POST /api/v1/conversation` (JSON) and `POST /api/v1/channels/whatsapp/webhook` |
+
+Both endpoints return **404** unless they are enabled with `CONVERSATION_ENABLED` and
+`WHATSAPP_ENABLED`. Neither appears in the published OpenAPI contract. The JSON
+endpoint refuses `channel: "whatsapp"`, so the signature check cannot be bypassed
+through it.
+
+## Request lifecycle (WhatsApp)
+
+```
+User's phone -> WhatsApp (Meta) -> Twilio -> HTTPS POST (form body, X-Twilio-Signature)
+  -> tunnel -> FastAPI webhook
+      1. 404 unless WHATSAPP_ENABLED; 503 if token, URL or id secret are missing
+      2. 415 unless form-encoded; 413 above 16 KiB; 400 if not valid form data
+      3. 403 unless the signature matches (constant-time compare)
+      4. 400 unless From is "whatsapp:..." and MessageSid looks like a Twilio SID
+      5. media-only or over-long messages get a fixed reply; media is never fetched
+      6. From -> HMAC-SHA256 -> opaque conversation id ("wa_..."); the number is dropped
+      7. ConversationRouter.handle(ConversationRequest)
+           a. duplicate MessageSid -> empty reply
+           b. urgent wording -> fixed urgent guidance (before any intent service)
+           c. intent: local rules, or Dialogflow with local fallback on error or timeout
+           d. guided flows -> fixed copy
+           e. questions -> existing screen_question (personal advice, scope)
+              -> evidence service with timeout -> channel evidence policy
+           f. save topic and step only; log channel, intent and reply kind only
+      8. Reply -> plain text (sources and quick-reply hints added) -> TwiML <Message>
+  <- 200 application/xml, Cache-Control: no-store
+Twilio -> WhatsApp -> user
+```
+
+Web and mobile skip steps 2 to 6. They send JSON with their own opaque
+`conversation_id` and `message_id`, and receive `ConversationReply` as JSON with
+structured `quick_replies` and `citations`.
+
+## Webhook authentication
+
+Twilio signs every request. It takes the full webhook URL, appends each POST
+parameter's name and value sorted by name (no delimiters), computes HMAC-SHA1 with
+the account auth token, and base64-encodes the result into `X-Twilio-Signature`. Our
+implementation reproduces the worked example on Twilio's security page
+(`L/OH5YylLD5NRKLltdqwSvS0BnU=`), and a test pins it.
+
+- **Use the configured URL, not the request URL.** Behind a tunnel, FastAPI sees
+  `http://127.0.0.1:8010/...`, but Twilio signed `https://<tunnel-host>/...`.
+  `TWILIO_WEBHOOK_URL` must be exactly the URL entered in the Twilio console,
+  including any query string. If it differs at all, every request gets 403. That
+  is the safe way to fail.
+- **What the signature proves:** that the sender knew the auth token. It does
+  not stop a replay of a captured request. Duplicate detection by `MessageSid`
+  absorbs replays only within the state TTL. There is no timestamp in the scheme.
+- **Not implemented:** JSON webhooks (`bodySHA256`), auth-token rotation (a
+  secondary token), and Twilio's IP ranges. Rotating the token means a restart
+  with the new value.
+- **Secrets:** read from the environment as `SecretStr`, never logged, and never
+  in fixtures. Tests use obvious placeholder values.
+
+## Intent routing
+
+Intents steer the guided flows only. They never make a safety decision and never
+turn a question into an answer.
+
+| Intent | Local rule (English) | Effect |
+| --- | --- | --- |
+| greeting | "hi", "hello", "habari"... (≤4 words, no `?`, no topic named) | Welcome, limits, urgent line, topic menu |
+| help | "help", "what can you do" | Limits and how to ask |
+| menu | "menu", "topics", "back", "0" | Clear topic, show menu |
+| select_topic | "1"–"3" while on the menu, or a short topic name | Remember topic |
+| ask_question | ≥3 words or contains `?` | Safety screen, then evidence |
+| goodbye | "bye", "thanks" | Forget state |
+| fallback | anything else | Ask to rephrase |
+
+"STOP" is deliberately not an intent: WhatsApp and Twilio reserve it for opting
+out.
+
+**Dialogflow (ES, `detectIntent` REST)** is optional (`INTENT_RECOGNIZER=dialogflow`):
+- The agent's intent display names must equal the names in the table. A `topic`
+  parameter is accepted only if it is a menu topic.
+- Results below 0.5 confidence, unknown intents, bad responses, network errors
+  and timeouts all fall back to the local rules.
+- The session id is the opaque conversation id.
+- The host is fixed to `dialogflow.googleapis.com`, and the project id is
+  validated.
+- Limitation: `DIALOGFLOW_ACCESS_TOKEN` is a short-lived Google OAuth token.
+  Refreshing it needs `google-auth` (a new dependency that is not approved) or a
+  manual refresh. Dialogflow CX would need a different adapter.
+
+**Why urgent screening comes before Dialogflow:** so that urgent wording is never
+delayed by, or dependent on, a third-party call. Even so, every non-urgent message
+is still sent to Google when Dialogflow is on. See the privacy review below.
+
+## Session state (milestone 10)
+
+**Requirements.** A conversation needs to remember:
+- the selected topic;
+- the guided-flow step;
+- which message IDs it has already processed (for duplicate webhooks).
+
+It does not need the message text, previous answers or the phone number.
+
+| Option | Verdict |
+| --- | --- |
+| Nothing server-side | Not possible for WhatsApp: the client can't send context back, and duplicates couldn't be detected |
+| **In-memory, TTL, capped (implemented)** | Topic, step, last activity, ≤50 recent message ids per conversation; 30 min TTL; ≤1000 conversations; lost on restart |
+| Redis | Excluded by the brief. It would be needed for multiple workers or restarts |
+| Database | Rejected: it becomes chat-history storage, which is out of scope |
+
+Consequences:
+- **Single process only.** Two workers would each have their own state and
+  duplicate detection.
+- **A restart forgets topics** and may re-process a webhook retry that arrives
+  across the restart.
+- **Opaque id.** The id is an HMAC of the WhatsApp sender with
+  `CONVERSATION_ID_SECRET`. The same person gets the same id until the secret
+  changes, so it still identifies a person to anyone who holds the secret. Treat
+  it as pseudonymous, not anonymous.
+- **Questions are not kept.** If a question arrives before a topic is chosen, the
+  user is asked to choose a topic and then ask again.
+- **Relation to ADR-06.** Proposed ADR-06 says context should be held by the
+  client. WhatsApp makes that impossible, so ADR-12 proposes this narrow
+  server-side exception. Web and mobile could still hold their own context later.
+
+## Synchronous vs asynchronous messaging
+
+**Synchronous (implemented).** The reply goes back as TwiML in the webhook's HTTP
+response:
+- Simple, with no outbound credentials and no background jobs.
+- The whole turn has to fit inside Twilio's webhook timeout. Twilio's security
+  page does not state that timeout, so check Twilio's webhook documentation
+  before relying on a number.
+- The defaults (8 s evidence timeout, 3 to 4 s intent timeout) keep a turn
+  short. The mock evidence service answers instantly.
+
+**Asynchronous (not implemented).** The webhook returns empty TwiML at once, and
+the answer is sent later through Twilio's Messages REST API:
+- Needed if the real engine plus verification is slow.
+- Requires an outbound API credential, a task runner and retry handling. Without
+  a queue or Redis, work is lost if the process dies.
+- WhatsApp only allows free-form replies within the customer-service window that
+  the user's message opens.
+- Recommendation: stay synchronous until measured latency of the approved
+  evidence path says otherwise.
+
+**Streaming** is not used on any channel. Unverified medical text is never
+streamed (ADR-07).
+
+## Replacing the mock with the AfyaHer evidence engine (milestone 9)
+
+The router depends only on `EvidenceService.answer(topic, question)`. The
+replacement is an adapter, not a second knowledge base:
+
+1. Add `AfyaHerEvidenceService` that calls `app.services.questions.answer_question`
+   with `EducationalRequest(topic, question)` and the app `Settings`.
+2. Map its result:
+   - an `AnswerResponse` gives `ANSWERED` with `label = grounding`
+     (`development_unreviewed` today, `approved` only once clinically approved
+     content exists);
+   - an abstention `QuestionResponse` gives `INSUFFICIENT`;
+   - `SERVICE_UNAVAILABLE` raises `EvidenceUnavailable`.
+3. Turn `short_answer`, key points and citations into reply text of at most 1600
+   characters plus `ConversationCitation`s. Never truncate mid-claim; if it is
+   too long, reply with a limitation instead.
+4. Leave the channel policy unchanged. WhatsApp shows only `approved` or
+   `fictional_mock`, so with today's corpus WhatsApp would always answer
+   "limited to reviewed information". That is intended.
+5. Wire it in `factory.py` behind an explicit setting, add contract tests with
+   the synthetic answers library, and remove `fictional_mock` from the WhatsApp
+   policy before any non-test use.
+
+Preconditions: an owner decision on ADR-11, clinically approved passages for any
+real-user channel, and the privacy review below.
+
+## Third-party data handling: review before real questions
+
+This is a list of what must be reviewed, not legal advice or a conclusion. No
+review has been done.
+
+- **Kenya Data Protection Act, 2019.** Health information is treated as sensitive
+  personal data. Before any real user message is processed, review:
+  - lawful basis and explicit consent wording;
+  - registration with the ODPC as a data controller or processor;
+  - a data protection impact assessment;
+  - cross-border transfer, since Twilio, Meta and Google process data outside
+    Kenya.
+- **Meta (WhatsApp).** Meta and WhatsApp see message metadata, and WhatsApp
+  Business has its own policies. Review:
+  - the WhatsApp Business Messaging and Commerce policies on health topics;
+  - opt-in requirements;
+  - the 24-hour session rule.
+- **Twilio.** Message bodies and phone numbers pass through Twilio and are kept
+  in its message logs. Review:
+  - Twilio's data processing addendum;
+  - message-body retention and redaction settings;
+  - the region.
+- **Google (Dialogflow).** Every non-urgent message text is sent to Google.
+  Review:
+  - the data processing terms;
+  - agent interaction logging and data retention settings;
+  - the region.
+  Until that review, prefer the local recogniser.
+- **Tunnel provider.** The tunnel sees all traffic in plain text at its edge.
+  Review its terms before use, and only with synthetic messages.
+- **Our side.**
+  - Nothing is stored except the expiring state above.
+  - Logs carry only channel, intent and reply kind; tests check that message
+    text, numbers and tokens are absent.
+  - Uvicorn access logs record path and status only.
+
+## Connecting the Twilio sandbox (milestone 4): pending approval
+
+Each step needs the owner's accounts or exposes a local server to the internet,
+so none has been done:
+
+1. In the owner's Twilio account, join the WhatsApp Sandbox from the owner's own
+   phone only.
+2. Start a tunnel to `127.0.0.1:8010` with a random URL. Keep it running only
+   during a test session, then close it.
+3. Put the tunnel URL plus `/api/v1/channels/whatsapp/webhook` into the sandbox's
+   "When a message comes in" field. Put the identical string in
+   `TWILIO_WEBHOOK_URL`.
+4. In the local `.env` only, set `WHATSAPP_ENABLED=true`, `TWILIO_AUTH_TOKEN` and a
+   long random `CONVERSATION_ID_SECRET`. Keep `DEV_EVIDENCE_ENABLED=false`.
+5. Send synthetic messages only. Close the tunnel, and set
+   `WHATSAPP_ENABLED=false` afterwards.
+
+## Known limitations
+
+- The urgent and personal-advice rules are the existing provisional, English-only
+  rules, with the two known gaps: "how do I know if I have pcos" and Swahili
+  urgent wording.
+- Multi-turn means guided state only. A follow-up such as "tell me more" is
+  answered as a new question about the selected topic; no earlier answer is
+  remembered.
+- The rate limit is per client IP. All WhatsApp traffic arrives from Twilio's
+  addresses and shares one limit of 12 per minute, which is enough for a sandbox
+  only.
+- All copy is provisional and needs product and clinical review.

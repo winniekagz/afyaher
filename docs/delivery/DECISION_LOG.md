@@ -61,6 +61,9 @@ Context: [ARCHITECTURE.md](../ARCHITECTURE.md#architecture-v2-proposed-16-dec-20
 | ADR-08 | Package layout | Move modules into workflow packages only when a task touches them | No big-bang refactor | — |
 | ADR-09 | Evaluation harness | `backend/evals/` (not shipped); deterministic evaluations and baselines in CI; model experiments local only | Reproducible regression gates | **Accepted by owner instruction for M1, 16 Dec 2026** |
 | ADR-10 | Retire legacy paths | Remove the OpenRouter research helper and `/education/ask` (with D-10) | Reduce attack surface and duplicate paths | T-08 |
+| ADR-11 | Conversation channels (web, mobile, WhatsApp via Twilio) | Keep as a disabled-by-default experiment with fictional mock evidence; WhatsApp never shows `development_unreviewed` answers. Conflicts with WhatsApp and native apps being out of scope in `CLAUDE.md` and `PRD.md`: the owner must change scope before any non-test use | Owner request of 16 Dec 2026; see [CONVERSATION_EXPERIMENT.md](../engineering/CONVERSATION_EXPERIMENT.md) | Sandbox, real evidence |
+| ADR-12 | Server-side conversation state for WhatsApp | In-memory, 30-minute TTL, capped; topic, step and message IDs only; no text, no phone numbers (HMAC id); single process | WhatsApp clients can't hold context (an exception to ADR-06); Redis is excluded and a database would be chat history | ADR-11 |
+| ADR-13 | Dialogflow ES for intent recognition | Optional; local rules by default; urgent screen runs before it; fallback on any failure; needs a Google data-handling review and a token-refresh decision (`google-auth` dependency) | It sends message text to Google | Live Dialogflow |
 
 ## Open
 

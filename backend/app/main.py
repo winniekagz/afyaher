@@ -3,12 +3,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.v1.conversation import router as conversation_router
 from app.api.v1.education import router as education_router
 from app.api.v1.health import router as health_router
 from app.api.v1.knowledge import router as knowledge_router
 from app.api.v1.questions import router as questions_router
 from app.core.config import Settings
 from app.core.question_limits import QuestionLimits
+from app.services.conversation.factory import build_conversation_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -44,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         swagger_ui_parameters={"displayRequestDuration": True},
     )
     app.state.settings = settings
+    app.state.conversation = build_conversation_router(settings)
     app.add_middleware(QuestionLimits)
     app.add_middleware(
         CORSMiddleware,
@@ -56,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(education_router)
     app.include_router(knowledge_router)
     app.include_router(questions_router)
+    app.include_router(conversation_router)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(

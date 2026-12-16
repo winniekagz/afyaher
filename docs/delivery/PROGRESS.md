@@ -2,6 +2,56 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: Conversation and WhatsApp experiment (offline milestones)
+
+The scope conflict is recorded rather than resolved: WhatsApp and native apps are
+out of scope in `CLAUDE.md` and `PRD.md`. ADR-11 to ADR-13 are Proposed. Both new
+endpoints return 404 unless enabled, and neither is in OpenAPI. Details:
+`docs/engineering/CONVERSATION_EXPERIMENT.md`. The M3 retrieval code is unchanged.
+
+- **Contract and router (milestones 1, 2, 5, 7):**
+  - `ConversationRequest` / `ConversationReply` are shared by web, mobile and
+    WhatsApp.
+  - The router runs: duplicate check, then urgent screen (before any intent
+    service), then intent, then guided flows or the existing `screen_question`.
+    After that comes mock evidence with a timeout, then the channel evidence
+    policy. WhatsApp blocks `development_unreviewed`.
+  - `question_safety` now exposes `is_urgent` / `is_personal_advice`, so the
+    router can screen before a topic is known. `screen_question` behaviour is
+    unchanged and all existing tests pass.
+- **Twilio webhook (milestone 3):**
+  - HMAC-SHA1 signature over the configured public URL plus sorted form
+    parameters, with a constant-time compare.
+  - Reproduces Twilio's documented example `L/OH5YylLD5NRKLltdqwSvS0BnU=`.
+  - Checks: 415, 413, 400 and 403 paths; the sender is HMAC-hashed into an opaque
+    id; TwiML is XML-escaped; a duplicate `MessageSid` gets empty TwiML.
+- **Dialogflow (milestone 6):** ES `detectIntent` adapter, tested only with a fake
+  transport. Low confidence, errors and timeouts fall back to local rules. No live
+  call has been made.
+- **State (milestone 10):** in-memory, TTL and capped; no message text. The
+  options and consequences are documented.
+- **Tests (milestone 8):**
+  - `tests/test_conversation_router.py` (26), `test_conversation_intents.py`
+    (35) and `test_whatsapp_webhook.py` (25). They cover multi-turn flows,
+    duplicates (sequential and concurrent), evidence failure and timeout,
+    recogniser failure and timeout, TTL expiry, and checks that logs and state
+    contain no text, phone number or token.
+  - A test found a defect, which is fixed: "hello, what causes cysts?" had been
+    treated as a greeting.
+  - `uv run --frozen pytest -q`: **862 passed, 2 xfailed** (the same two known
+    safety gaps). `ruff check` and `ruff format --check` are clean.
+  - Real-HTTP smoke test on a temporary server (127.0.0.1:8011, placeholder
+    secrets), now stopped:
+    - signed greeting, then topic, then fictional answer;
+    - the duplicate SID got an empty `<Response>`;
+    - the JSON endpoint gave `answer`;
+    - the server log had 0 matches for the synthetic number or message text.
+- **Not done (needs owner approval and accounts):**
+  - milestone 4 (Twilio sandbox and public tunnel);
+  - live Dialogflow;
+  - connecting the real evidence engine (plan in the doc, milestone 9);
+  - the third-party privacy review.
+
 ## 16 Dec 2026: M3 semantic and hybrid retrieval (ADR-02, ADR-03)
 
 Owner accepted the extractive baseline, approved ADR-02 (local Ollama, dev

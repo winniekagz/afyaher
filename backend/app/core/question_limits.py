@@ -6,6 +6,12 @@ from time import monotonic
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+# Per-client limits. The WhatsApp webhook shares one limit for all Twilio traffic
+# from an address, which suits a small sandbox but not wider use.
+LIMITED_PATHS = frozenset(
+    {"/api/v1/questions", "/api/v1/conversation", "/api/v1/channels/whatsapp/webhook"}
+)
+
 
 class QuestionLimits:
     def __init__(self, app: ASGIApp):
@@ -15,7 +21,7 @@ class QuestionLimits:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if (
             scope["type"] != "http"
-            or scope["path"] != "/api/v1/questions"
+            or scope["path"] not in LIMITED_PATHS
             or scope["method"] != "POST"
         ):
             await self.app(scope, receive, send)

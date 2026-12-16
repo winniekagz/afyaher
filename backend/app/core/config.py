@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -36,3 +37,19 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:11434"
     embedding_model: str = "nomic-embed-text"
     ollama_timeout_seconds: float = 10.0
+    # Conversation experiment (web/mobile JSON and WhatsApp). Off by default; uses
+    # the fictional mock evidence service only. See CONVERSATION_EXPERIMENT.md.
+    conversation_enabled: bool = False
+    whatsapp_enabled: bool = False
+    # Exactly the public URL configured in the Twilio console (signatures cover it).
+    twilio_webhook_url: str = ""
+    twilio_auth_token: SecretStr = SecretStr("")
+    # HMAC key that turns a WhatsApp sender into an opaque conversation id.
+    conversation_id_secret: SecretStr = SecretStr("")
+    conversation_session_ttl_seconds: int = 1800
+    conversation_evidence_timeout_seconds: float = 8.0
+    # "dialogflow" sends message text to Google; needs an explicit decision.
+    intent_recognizer: Literal["local", "dialogflow"] = "local"
+    dialogflow_project_id: str = ""
+    dialogflow_access_token: SecretStr = SecretStr("")
+    dialogflow_timeout_seconds: float = 3.0

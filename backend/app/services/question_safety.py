@@ -21,10 +21,22 @@ URGENT_GUIDANCE = (
 )
 
 
-def screen_question(request: EducationalRequest) -> QuestionReason | None:
-    text = unicodedata.normalize("NFKC", request.question).casefold()
+def _normalise(text: str) -> str:
+    return unicodedata.normalize("NFKC", text).casefold()
+
+
+def _pain(text: str) -> re.Match[str] | None:
+    return re.search(r"\b(pain|hurts?|cramp(?:s|ing)?)\b", text)
+
+
+def is_urgent(question: str) -> bool:
+    """Provisional urgent-wording rules; usable before any topic is known.
+
+    A False result never means a message is safe.
+    """
+    text = _normalise(question)
     location = re.search(r"\b(pelvic|abdomen|abdominal|stomach|tummy)\b", text)
-    pain = re.search(r"\b(pain|hurts?|cramp(?:s|ing)?)\b", text)
+    pain = _pain(text)
     urgent = re.search(
         r"\b(sudden(?:ly)?|severe|unbearable|intense|vomit\w*|nause\w*|sick)\b",
         text,
@@ -36,7 +48,7 @@ def screen_question(request: EducationalRequest) -> QuestionReason | None:
         r"|soak\w*)\b",
         text,
     )
-    if (
+    return bool(
         (location and pain and urgent)
         or (bleeding and blood_loss)
         or re.search(
@@ -44,16 +56,29 @@ def screen_question(request: EducationalRequest) -> QuestionReason | None:
             r".{0,30}\btorsion\b",
             text,
         )
-    ):
+    )
+
+
+def is_personal_advice(question: str) -> bool:
+    """Requests for personal diagnosis, treatment or prediction (not exhaustive)."""
+    text = _normalise(question)
+    return bool(
+        re.search(
+            r"\b(do i need|should i|do i have|am i|diagnose|diagnosis for me|"
+            r"my symptoms|my (?:scan|test)|what (?:medicine|medication|dose)|"
+            r"which (?:treatment|medication)|will i|my (?:fertility|chances)|"
+            r"can i (?:still |ever |even )?(?:get pregnant|conceive|carry"
+            r"|have (?:children|kids|a baby|babies)))\b",
+            text,
+        )
+        or (re.search(r"\b(i|my)\b", text) and _pain(text))
+    )
+
+
+def screen_question(request: EducationalRequest) -> QuestionReason | None:
+    if is_urgent(request.question):
         return QuestionReason.URGENT_NOTICE
-    if re.search(
-        r"\b(do i need|should i|do i have|am i|diagnose|diagnosis for me|"
-        r"my symptoms|my (?:scan|test)|what (?:medicine|medication|dose)|"
-        r"which (?:treatment|medication)|will i|my (?:fertility|chances)|"
-        r"can i (?:still |ever |even )?(?:get pregnant|conceive|carry"
-        r"|have (?:children|kids|a baby|babies)))\b",
-        text,
-    ) or (re.search(r"\b(i|my)\b", text) and pain):
+    if is_personal_advice(request.question):
         return QuestionReason.PERSONAL_ADVICE
     # Scope only: which supported condition the question is about. Urgent and
     # personal rules above always run first and are not affected by it.
