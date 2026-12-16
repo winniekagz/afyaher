@@ -1,5 +1,11 @@
 # AfyaHer implementation roadmap
 
+> **Superseded (16 Dec 2026).** Historical planning record from 4 Nov 2026. It refers to
+> frontend files that have since been removed (`assistant-panel.tsx`, `lib/services/assistant.ts`)
+> and to a frontend `/education/ask` client that no longer exists. Current state and plan:
+> [docs/README.md](../README.md), [PROGRESS](../delivery/PROGRESS.md) and
+> [DECISION_LOG](../delivery/DECISION_LOG.md). Do not implement from this file.
+
 Date: 4 November 2026. Proposed sequence for review, not implementation approval.
 See [current state](AFYAHER_CURRENT_STATE_AUDIT.md) for verified baselines and
 [gap IDs](AFYAHER_GAP_ANALYSIS.md) for traceable requirements.

@@ -42,6 +42,24 @@ future content-governance decision; upstream changes cannot be inferred.
 | D-09 | Condition-page copy | Treat existing editorial text as **draft**; torsion page reviewed first | Contains emergency claims | Fri 4 Dec |
 | D-10 | Deprecate rather than delete `/education/ask` | Deprecate (stop echoing input), remove after v0.1 | Avoids a breaking change without approval | Thu 3 Dec |
 
+### Architecture v2 proposals (reassessment, 16 Dec 2026)
+
+None of these is approved. Phases that depend on them stop until the owner decides.
+Context: [ARCHITECTURE.md](../ARCHITECTURE.md#architecture-v2-proposed-16-dec-2026).
+
+| ID | Decision | Recommendation | Why | Blocks |
+| --- | --- | --- | --- | --- |
+| ADR-01 | Evidence scopes | Separate development manifest (`data/development/`) and Typesense collection, selected by environment; development passages carry **no** approval record | Lets the full loop run on reputable but unreviewed text without faking approval or leaking into production | Phase 5 |
+| ADR-02 | Local inference | Ollama over plain HTTP, development only, optional Compose profile; no SDK/LangChain; timeouts, byte caps, typed errors (pattern of `research_retrieval.py`) | Private local experimentation; new external service needs approval | Phase 4 |
+| ADR-03 | Semantic retrieval | Typesense vector/hybrid search plus a pulled embedding model, **only** if evaluation beats the keyword baseline without lowering no-answer accuracy | Avoid adopting embeddings on intuition (supersedes A-03 only if approved) | Phase 7 |
+| ADR-04 | Answer modes | Extractive default; LLM synthesis experimental, flagged, development scope only | Extends D-01 | Phase 9 |
+| ADR-05 | Verification policy | Deterministic checks are the gate; an LLM judge is advisory only | A model cannot be its own verifier | Phase 9 |
+| ADR-06 | Conversation context | Client-held, at most 4 turns, topic carried forward, safety screen on every turn, nothing stored | Chat follow-ups without chat-history storage | Phase 8 |
+| ADR-07 | Streaming | SSE for progress and source events only; complete verified answer as one event; after T-05 | Never stream unverified medical text | Phase 8 |
+| ADR-08 | Package layout | Move modules into workflow packages only when a task touches them | No big-bang refactor | — |
+| ADR-09 | Evaluation harness | `backend/evals/` (not shipped); deterministic evaluations and baselines in CI; model experiments local only | Reproducible regression gates | **Accepted by owner instruction for M1, 16 Dec 2026** |
+| ADR-10 | Retire legacy paths | Remove the OpenRouter research helper and `/education/ask` (with D-10) | Reduce attack surface and duplicate paths | T-08 |
+
 ## Open
 
 | ID | Question |

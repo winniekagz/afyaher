@@ -84,3 +84,29 @@ It is not a production fallback or a source of answer evidence.
   connected.
 - Clinical, privacy, security, and regulatory release review is still required
   before any public or patient use.
+
+## Architecture v2 (proposed, 16 Dec 2026)
+
+**Proposed, not built.** From the 16 Dec 2026 reassessment; the related decisions
+are ADR-01…ADR-10 in [DECISION_LOG.md](delivery/DECISION_LOG.md). No full rewrite:
+the evidence contract, approval policy, fail-closed behaviour and tests are kept.
+
+One FastAPI service, three workflows:
+
+1. **Knowledge ingestion** (offline, human-gated): registry → permission evidence →
+   supplied document → parse → chunk → review manifest → human review → index into
+   a scope-specific Typesense collection (production or development, never mixed).
+2. **Question answering** (request path): limits and validation → client-held context
+   → safety input screen → query understanding → retrieval in one evidence scope →
+   provenance (`EvidencePassage`) → sufficiency → **extractive** composer →
+   (experimental, flagged, development only: Ollama rewrite) → deterministic
+   verification → response. Fallback: rewrite fails → extractive; extractive fails
+   → `insufficient_evidence`.
+3. **Evaluation and regression** (offline): datasets → runners → metrics →
+   committed baselines. CI runs deterministic evaluations; model experiments run
+   locally with the model digest, date and hardware recorded.
+
+Target packages (ADR-08: move modules only when a task touches them):
+`app/{knowledge,ingestion,retrieval,evidence,answering,safety,inference}`,
+`evals/` (not shipped in the image), `lab/` (local experiments, never imported by
+`app/`).

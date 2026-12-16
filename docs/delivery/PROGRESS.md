@@ -2,6 +2,24 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: Phase 0 repository readiness (branch `m1-retrieval-eval`)
+
+- **Frontend submodule:** the root points at frontend `a685911`, on
+  `sprint/product-readiness`, which is **2 commits ahead of its remote** (`60dc6e5`
+  low-bandwidth e2e tests; `a685911` mobile header reflow, accessibility and
+  answer-contract docs). Their working tree is clean. Until they are pushed, fresh clones and CI cannot
+  check out the recorded revision. **Push needs owner authorisation** (not done).
+- **T-02:** not present on any local or remote root branch (`git ls-remote`, all-ref
+  log search) and still `max_length=0` in `schemas/questions.py`. The owner reports
+  work on another device. **Phase 2 is blocked until it is pushed or confirmed absent.**
+  The frontend has only a mirror validator (`lib/answer/contract.ts`).
+- **T-01:** `t-01-evidence-contract` is 6 commits ahead of `main`, 0 behind;
+  `git merge-tree` reports a clean merge (fast-forward). Not merged (owner action).
+- Docs: added the [index](../README.md) of canonical vs historical documents,
+  superseded banners on the four 4 Nov 2026 audit documents, ADR-01…ADR-10 in the
+  decision log (ADR-09 accepted for M1 by owner instruction; others proposed), and
+  the proposed v2 section in ARCHITECTURE.md.
+
 ## 3 Dec 2026: T-01 canonical evidence/citation contract
 
 - Implemented on branch `t-01-evidence-contract`, preserving the user's existing
