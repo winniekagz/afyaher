@@ -1,0 +1,250 @@
+{
+ "note": "FICTIONAL, NON-MEDICAL. Held out: written for M3 retrieval evaluation, never used to tune ranking or sentence rules. Topic names are routing labels only (pear orchards, beehives, windmills).",
+ "sources": [
+  {
+   "source": {
+    "id": "synthetic-orchard-handbook",
+    "topics": [
+     "pcos"
+    ],
+    "title": "Orchard handbook (fictional)",
+    "publisher": "Fictional Press",
+    "url": "https://example.invalid/synthetic-orchard-handbook",
+    "licence": "Synthetic fixture",
+    "retrieved_on": "2026-12-16",
+    "file": "synthetic",
+    "format": "text",
+    "audience": "public"
+   },
+   "sections": [
+    [
+     "What it is",
+     "PCOS is a blight of pear orchards in which the leaves curl and the fruit stays small. Growers in the northern valleys see it most."
+    ],
+    [
+     "Early signs",
+     "The first signs of PCOS are pale spots on young leaves, followed by fruit that ripens unevenly. Bark near the graft may feel soft."
+    ],
+    [
+     "Spread",
+     "PCOS travels on the wind in late spring, carried by spores from infected branches."
+    ],
+    [
+     "Pruning",
+     "Cutting away infected branches in early winter removes most of the spores before they can travel."
+    ],
+    [
+     "Feeding the soil",
+     "A layer of compost each autumn helps trees with PCOS keep their leaves longer."
+    ],
+    [
+     "Harvest",
+     "Fruit from a tree with PCOS is safe to eat, though it is smaller and less sweet."
+    ],
+    [
+     "Grafton-7",
+     "The Grafton-7 rootstock resists PCOS better than any other pear rootstock tested in the valleys."
+    ]
+   ]
+  },
+  {
+   "source": {
+    "id": "synthetic-orchard-journal",
+    "topics": [
+     "pcos"
+    ],
+    "title": "Journal of orchard blights (fictional)",
+    "publisher": "Fictional Press",
+    "url": "https://example.invalid/synthetic-orchard-journal",
+    "licence": "Synthetic fixture",
+    "retrieved_on": "2026-12-16",
+    "file": "synthetic",
+    "format": "text",
+    "audience": "research"
+   },
+   "sections": [
+    [
+     "Incidence",
+     "Across 40 surveyed orchards, PCOS affected roughly one tree in eight, with higher rates on slopes facing north."
+    ],
+    [
+     "Spore biology",
+     "Spores of the PCOS blight germinate only when leaf surfaces stay wet for more than six hours."
+    ],
+    [
+     "Copper spray trial",
+     "In a field trial, copper spray applied before bud break reduced PCOS lesions by about a third compared with untreated trees."
+    ]
+   ]
+  },
+  {
+   "source": {
+    "id": "synthetic-orchard-almanac",
+    "topics": [
+     "pcos"
+    ],
+    "title": "Growers' almanac (fictional)",
+    "publisher": "Fictional Press",
+    "url": "https://example.invalid/synthetic-orchard-almanac",
+    "licence": "Synthetic fixture",
+    "retrieved_on": "2026-12-16",
+    "file": "synthetic",
+    "format": "text",
+    "audience": "clinician"
+   },
+   "sections": [
+    [
+     "Transmission",
+     "Contrary to older accounts, PCOS does not travel on the wind; the blight moves through shared soil and contaminated tools."
+    ],
+    [
+     "Tools",
+     "Pruning shears should be cleaned with alcohol between trees to stop PCOS moving from one tree to the next."
+    ],
+    [
+     "Bees",
+     "Bees visiting PCOS trees make ordinary honey; the blight does not pass into honey or wax."
+    ]
+   ]
+  },
+  {
+   "source": {
+    "id": "synthetic-hive-guide",
+    "topics": [
+     "ovarian-cysts"
+    ],
+    "title": "Beekeeping guide (fictional)",
+    "publisher": "Fictional Press",
+    "url": "https://example.invalid/synthetic-hive-guide",
+    "licence": "Synthetic fixture",
+    "retrieved_on": "2026-12-16",
+    "file": "synthetic",
+    "format": "text",
+    "audience": "public"
+   },
+   "sections": [
+    [
+     "Overview",
+     "Ovarian cysts are wax bubbles that form inside beehive frames when comb is built too quickly."
+    ],
+    [
+     "Most are harmless",
+     "Most ovarian cysts are harmless and the bees smooth them away within a few weeks."
+    ],
+    [
+     "Large cysts",
+     "A large ovarian cyst can stop the queen from laying eggs in that part of the frame."
+    ],
+    [
+     "Checking frames",
+     "Beekeepers find ovarian cysts by holding each frame up to the light and looking for clear domes in the wax."
+    ],
+    [
+     "Cold hives",
+     "Ovarian cysts appear more often in hives kept in cold, damp sheds."
+    ]
+   ]
+  },
+  {
+   "source": {
+    "id": "synthetic-hive-notes",
+    "topics": [
+     "ovarian-cysts"
+    ],
+    "title": "Apiary notes (fictional)",
+    "publisher": "Fictional Press",
+    "url": "https://example.invalid/synthetic-hive-notes",
+    "licence": "Synthetic fixture",
+    "retrieved_on": "2026-12-16",
+    "file": "synthetic",
+    "format": "text",
+    "audience": "clinician"
+   },
+   "sections": [
+    [
+     "Removal",
+     "A cyst that has not shrunk after two inspections can be lifted out with a warm knife without harming the comb."
+    ],
+    [
+     "Honey yield",
+     "Frames with many ovarian cysts hold less honey, because the bees cannot fill the bubbled cells."
+    ],
+    [
+     "Old frames",
+     "Frames older than five seasons develop ovarian cysts twice as often as new frames."
+    ]
+   ]
+  },
+  {
+   "source": {
+    "id": "synthetic-mill-manual",
+    "topics": [
+     "ovarian-torsion"
+    ],
+    "title": "Millwright's manual (fictional)",
+    "publisher": "Fictional Press",
+    "url": "https://example.invalid/synthetic-mill-manual",
+    "licence": "Synthetic fixture",
+    "retrieved_on": "2026-12-16",
+    "file": "synthetic",
+    "format": "text",
+    "audience": "clinician",
+    "search_aliases": {
+     "OT": "ovarian torsion"
+    }
+   },
+   "sections": [
+    [
+     "Definition",
+     "Ovarian torsion (OT) is the twisting of a windmill sail around its shaft, which stops the millstones turning."
+    ],
+    [
+     "Emergency",
+     "OT must be fixed within the hour, because a twisted sail can tear in strong gusts."
+    ],
+    [
+     "Signs",
+     "A sudden grinding noise and a sail that stops at an odd angle are the usual signs of OT."
+    ],
+    [
+     "Repair",
+     "The miller climbs the tower and turns the sail back by hand, then checks the shaft for cracks."
+    ],
+    [
+     "Recurrence",
+     "A sail that has twisted once is more likely to twist again unless its brake band is replaced."
+    ]
+   ]
+  },
+  {
+   "source": {
+    "id": "synthetic-mill-leaflet",
+    "topics": [
+     "ovarian-torsion"
+    ],
+    "title": "Mill visitors' leaflet (fictional)",
+    "publisher": "Fictional Press",
+    "url": "https://example.invalid/synthetic-mill-leaflet",
+    "licence": "Synthetic fixture",
+    "retrieved_on": "2026-12-16",
+    "file": "synthetic",
+    "format": "text",
+    "audience": "public"
+   },
+   "sections": [
+    [
+     "Who is at risk",
+     "Ovarian torsion happens most in tall mills on exposed hills, where the wind changes direction quickly."
+    ],
+    [
+     "Preventing",
+     "Fitting a new brake band every spring makes ovarian torsion much less likely."
+    ],
+    [
+     "Flour",
+     "Flour ground just before an ovarian torsion is still fine to bake with."
+    ]
+   ]
+  }
+ ]
+}

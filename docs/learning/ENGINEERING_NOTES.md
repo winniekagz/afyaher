@@ -3,6 +3,94 @@
 One short entry per milestone: the problem, how the solution works, one trade-off,
 how to run it yourself and one exercise. Newest first.
 
+## M3: embeddings, semantic and hybrid retrieval (16 Dec 2026)
+
+**Problem.** Keyword search finds "cutting away infected branches" only if the
+question says "cut" or "branches". People ask "what do growers chop off?".
+
+**Embeddings.** An embedding model turns a text into a list of numbers, a
+*vector*, so that texts with similar meaning point in similar directions.
+`nomic-embed-text` (137M parameters, digest `0a109f422b47…`) always returns
+**768** numbers: that is its *dimension*, fixed by the model, not by the text.
+A one-word query and a 300-word passage both become 768 numbers.
+
+**Cosine similarity.** It compares the *direction* of two vectors:
+cos = (a·b) / (|a|·|b|), from −1 to 1. Measured here: "Cutting away infected
+branches removes spores" vs "Pruning diseased limbs stops the blight" = **0.74**
+with no shared words; vs "The mill grinds flour" = **0.53**. Note the unrelated
+pair is not near 0. Scores are only meaningful *relative to each other*, so
+there is no universal "relevant" threshold. Typesense reports *cosine distance*
+= 1 − similarity (smaller is closer).
+
+**Document indexing vs query embedding.** Documents are embedded once, at
+indexing time (`scripts/index_dev_passages.py`): 29 passages took 4.7 s on this
+CPU. Each question is embedded at search time: ~117 ms here, which is almost
+all of semantic search latency. Both sides must use the *same model build* and
+the *same preprocessing*. nomic also expects task prefixes ("search_document: "
+/ "search_query: "). `embeddings.py` applies them in one place, and the index
+stores model, digest and dimensions in Typesense collection metadata.
+`check_embedding` refuses a query vector from any other build. Vectors from
+different models are not comparable: it would be like comparing GPS
+coordinates with postcodes.
+
+**Three ways to search the same collection.**
+- *keyword*: Typesense text match. Precise, fast (~5 ms), but by default it
+  wants every query word, so it returned only 1.9 results on average and
+  missed paraphrases.
+- *semantic*: nearest neighbours of the query vector. Finds paraphrases, but
+  always returns k results, however unrelated.
+- *hybrid*: Typesense runs both and merges the two rankings by *rank fusion*.
+  `alpha` weights the vector side; we fixed 0.5 in advance and did not tune it
+  on the test set.
+
+**Results on the held-out set** (27 answerable + 5 unsupported fictional
+questions, written before any strategy was run):
+
+| | recall@5 | MRR | top-1 wrong | p50 latency |
+|---|---|---|---|---|
+| in-memory BM25 (baseline) | 0.71 | 0.63 | 0.48 | 0.2 ms |
+| Typesense keyword | 0.66 | 0.64 | 0.30 | 5 ms |
+| Typesense semantic | 0.83 | 0.71 | 0.44 | 128 ms |
+| Typesense hybrid | 0.87 | 0.81 | 0.30 | 128 ms |
+
+Hybrid was best here, not by assumption. With 27 questions, one question moves
+recall by about 0.04, so small gaps are not meaningful. **No strategy refused an
+unsupported question**: retrieval always returns something, so "there is no
+answer" must be decided *after* retrieval (the answer builder's coverage
+check), never by the search engine.
+
+**Ranking vs reranking, again.** Hybrid is still first-stage retrieval: two
+cheap scorers merged. A reranker would read question and passage together; we
+have none.
+
+**Generation (M4 preparation).** `evals/generation_m4.py` asks `llama3.2` for
+JSON constrained by a schema, then checks it in layers: schema → known citation
+IDs → word support → injection canary. Lessons from the actual runs:
+- With the first two prompts the model refused **every** question, including
+  one the evidence answered plainly. Refusing is "safe", so the validators
+  passed it. Always compare against the *expected* outcome, not just "passed
+  checks".
+- With a format example it answered correctly, refused correctly, ignored an
+  injected instruction, and once cited a passage for a claim it did not
+  support. The word-support check caught that one.
+- A *negated* claim ("lanterns do **not** flicker when salt builds up") passes
+  the word-support check (see `tests/test_generation_m4.py`). Citation-ID
+  validity and word overlap prove traceability, not truth. An LLM judge would
+  share the same blind spots.
+
+**Run it.**
+```bash
+cd backend
+uv run --frozen python -m evals.run_retrieval_heldout          # needs Typesense + Ollama
+uv run --frozen python -m evals.run_retrieval_heldout --strategies memory
+uv run --frozen python -m evals.generation_m4                  # needs Ollama + llama3.2
+```
+
+**Exercise.** In `evals/results/retrieval_heldout_v1.json`, find `c-rid`
+("How do you get rid of an ovarian cyst that stays?"), which every strategy
+misses. Read the passage it should find. Which words would an embedding need to
+connect, and why might "warm knife" and "lifted out" be far from "get rid of"?
+
 ## Answer quality: from "finds the right passage" to "says the right thing" (16 Dec 2026)
 
 **Problem.** Development answers were accurate quotes but poor answers: "Can an

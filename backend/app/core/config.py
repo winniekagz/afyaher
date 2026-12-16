@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -24,3 +25,14 @@ class Settings(BaseSettings):
     dev_passages_path: Path = (
         Path(__file__).resolve().parents[2] / ".local" / "dev_passages.json"
     )
+    # ADR-03 experimental retrieval for development answers. "memory" is the
+    # deterministic baseline; the others need the isolated development Typesense
+    # collection and, for semantic/hybrid, a local Ollama embedding model.
+    dev_retrieval_strategy: Literal[
+        "memory", "typesense_keyword", "typesense_semantic", "typesense_hybrid"
+    ] = "memory"
+    dev_typesense_collection: str = "afyaher_dev_passages_v1"
+    # ADR-02: local Ollama only (the client refuses non-loopback hosts).
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    embedding_model: str = "nomic-embed-text"
+    ollama_timeout_seconds: float = 10.0

@@ -28,6 +28,9 @@ part of this decision. Source versioning beyond recorded metadata remains a
 future content-governance decision; upstream changes cannot be inferred.
 | A-20 | Uterine fibroids added as a fourth topic (`uterine-fibroids`), alongside PCOS, ovarian cysts and ovarian torsion | Owner decision, 16 Dec 2026 |
 | A-21 (ADR-01) | Development evidence scope: real but clinically unreviewed sources are saved only in git-ignored `backend/.local/`, split into `DevPassage`s with no approval fields, kept in a separate search collection, and answered only with grounding `development_unreviewed`; never production-eligible. Licence recorded per source as the page states it; no-derivatives sources are quoted exactly, never reworded | Owner approval, 16 Dec 2026 |
+| A-22 (ADR-02) | Local inference: Ollama over plain HTTP from the standard library, loopback hosts only, development only; no SDK or LangChain. Embedding model `nomic-embed-text`; generation experiments with fictional evidence only. Generated medical answers stay disabled | Owner approval, 16 Dec 2026 (M3 brief) |
+| A-23 (ADR-03) | Experimental semantic and hybrid retrieval for development evidence in an isolated `afyaher_dev_*` Typesense collection. Production retrieval stays A-03 (approved passages, text search, no embeddings); adoption there is conditional on evaluation. Real sources enter the development index only when the owner sets `search_index_permitted` per source | Owner approval, 16 Dec 2026 (M3 brief) |
+| A-24 | Source-audience weighting (public +0.3, clinician 0, research −0.3) in the development answer builder is a provisional, experimental ranking parameter, not a clinical authority score | Owner, provisional, 16 Dec 2026 |
 
 ## Proposed (need an owner decision)
 
@@ -51,8 +54,6 @@ Context: [ARCHITECTURE.md](../ARCHITECTURE.md#architecture-v2-proposed-16-dec-20
 
 | ID | Decision | Recommendation | Why | Blocks |
 | --- | --- | --- | --- | --- |
-| ADR-02 | Local inference | Ollama over plain HTTP, development only, optional Compose profile; no SDK/LangChain; timeouts, byte caps, typed errors (pattern of `research_retrieval.py`) | Private local experimentation; new external service needs approval | Phase 4 |
-| ADR-03 | Semantic retrieval | Typesense vector/hybrid search plus a pulled embedding model, **only** if evaluation beats the keyword baseline without lowering no-answer accuracy | Avoid adopting embeddings on intuition (supersedes A-03 only if approved) | Phase 7 |
 | ADR-04 | Answer modes | Extractive default; LLM synthesis experimental, flagged, development scope only | Extends D-01 | Phase 9 |
 | ADR-05 | Verification policy | Deterministic checks are the gate; an LLM judge is advisory only | A model cannot be its own verifier | Phase 9 |
 | ADR-06 | Conversation context | Client-held, at most 4 turns, topic carried forward, safety screen on every turn, nothing stored | Chat follow-ups without chat-history storage | Phase 8 |

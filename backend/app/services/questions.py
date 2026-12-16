@@ -14,6 +14,11 @@ from app.schemas.questions import (
 from app.schemas.retrieval import RetrievalStatus
 from app.services.dev_answers import DEV_SEARCH_LIMIT, compose_dev_answer
 from app.services.dev_retrieval import DevIndex, DevLibraryError
+from app.services.dev_typesense import (
+    DevCollectionError,
+    search_development_typesense,
+)
+from app.services.embeddings import EmbeddingUnavailable
 from app.services.knowledge import APPROVED_PASSAGES_FILE, SOURCES_DIR
 from app.services.knowledge_search import (
     load_approved_material,
@@ -120,22 +125,46 @@ def _dev_index(path: Path) -> DevIndex:
     return _dev_cache[key]
 
 
-def _dev_answer(
+async def _dev_answer(
     request: EducationalRequest, settings: Settings
 ) -> AnswerResponse | QuestionResponse:
-    """ADR-01 private development path: exact sentences, never reviewed."""
+    """ADR-01 private development path: exact sentences, never reviewed.
+
+    Retrieval follows ``dev_retrieval_strategy`` (ADR-03). Any failure of the
+    experimental services fails closed; there is no silent fallback."""
     try:
         index = _dev_index(settings.dev_passages_path)
     except DevLibraryError:
         return _outcome(request, QuestionReason.RETRIEVAL_UNAVAILABLE)
     understanding = understand_question(request)
-    hits = index.search(
-        request.question,
-        understanding.search_text,
-        request.topic,
-        understanding.intents,
-        DEV_SEARCH_LIMIT,
-    )
+    search_text = understanding.search_text or request.question
+    if settings.dev_retrieval_strategy == "memory":
+        hits = index.search(
+            request.question,
+            search_text,
+            request.topic,
+            understanding.intents,
+            DEV_SEARCH_LIMIT,
+        )
+    else:
+        try:
+            async with asyncio.timeout(settings.ollama_timeout_seconds + 4):
+                hits = await search_development_typesense(
+                    settings,
+                    [d.passage for d in index.docs],
+                    request.topic,
+                    request.question,
+                    search_text,
+                    understanding.intents,
+                    DEV_SEARCH_LIMIT,
+                )
+        except (
+            TypesenseUnavailable,
+            EmbeddingUnavailable,
+            DevCollectionError,
+            TimeoutError,
+        ):
+            return _outcome(request, QuestionReason.RETRIEVAL_UNAVAILABLE)
     answer = compose_dev_answer(understanding, request.question, hits, index)
     return answer or _outcome(request, QuestionReason.NO_APPROVED_EVIDENCE)
 
@@ -153,7 +182,7 @@ async def answer_question(
         sources, approved = load_approved_material(SOURCES_DIR, APPROVED_PASSAGES_FILE)
         if not any(p.topic is request.topic for p in approved.values()):
             if settings.dev_evidence_enabled:
-                return _dev_answer(request, settings)
+                return await _dev_answer(request, settings)
             return _outcome(request, QuestionReason.NO_APPROVED_EVIDENCE)
         async with asyncio.timeout(4):
             client = create_typesense_client(settings)

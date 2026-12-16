@@ -101,3 +101,44 @@ asserts the safety invariants (citation integrity 1.0, no forbidden phrases, no
 unresolved antecedents, every unanswerable case refused, risk kept but not
 leading). `results/answers_synthetic_v1_before_m2.json` is the report from the
 builder before the answer-quality changes.
+
+## Held-out retrieval comparison (M3, ADR-03)
+
+```bash
+uv run python -m evals.run_retrieval_heldout                      # all four strategies
+uv run python -m evals.run_retrieval_heldout --strategies memory  # no services
+```
+
+`datasets/retrieval_heldout_v1/` (pear orchards, beehives and windmills; 29
+passages, 32 questions) was written for M3 and never used to tune ranking or
+sentence rules. Categories: paraphrase, vocabulary mismatch, exact term,
+ambiguous, contradictory (both conflicting passages are relevant), irrelevant
+keyword and unsupported. Every strategy gets the same questions and top-k. The
+Typesense strategies index into `afyaher_dev_heldout_v1`, which is rebuilt on
+each run.
+
+| Metric | Meaning |
+| --- | --- |
+| `recall@5` | Share of a question's relevant passages in the top 5 |
+| `mrr@10` | 1 / rank of the first relevant result (0 if none in 10) |
+| `irrelevant@1` | Top result is not relevant |
+| `irrelevant@5` | Non-relevant share of the top 5; floor of (5 − relevant)/5 when 5 come back, so read with `mean_returned` |
+| `unsupported_returns_any` | Unsupported questions that returned anything (lower is better) |
+| `latency_ms_p50/p95` | Wall time per query, including query embedding |
+
+Retrieval metrics only; answer quality and abstention stay in `run_answers`. CI
+re-runs the in-memory strategy and compares it with
+`results/retrieval_heldout_v1.json`. The other strategies need local services,
+so their numbers are recorded, not re-run.
+
+`run_answers --retrieval typesense_hybrid` (or `_semantic`, `_keyword`) runs the
+answer-quality set through the API's experimental retrieval code. In that set
+every strategy hands the builder all passages, so it checks for regressions,
+not retrieval quality.
+
+## Generation experiment (M4 preparation, ADR-02)
+
+`generation_m4.py`: fictional evidence, local `llama3.2`, schema-constrained
+JSON, then layered checks (schema, citation IDs, lexical support, injection
+canary) and a comparison with each case's expected status. Never imported by
+the API. Acceptance is structural and lexical, not proof of accuracy.

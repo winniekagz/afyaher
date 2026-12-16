@@ -10,6 +10,7 @@ alarming to a reader are human editorial judgements; see evals/README.md.
 """
 
 import argparse
+import asyncio
 import json
 from pathlib import Path
 from statistics import mean
@@ -58,18 +59,21 @@ def _has(text: str, needle: str) -> bool:
     return needle.lower() in text.lower()
 
 
-def evaluate_case(case: dict, index: DevIndex) -> dict:
+def evaluate_case(case: dict, index: DevIndex, hits_for: dict | None = None) -> dict:
     request = EducationalRequest(topic=case["topic"], question=case["question"])
     if screen_question(request) is not None:
         return {"id": case["id"], "category": case["category"], "screened": True}
     understanding = understand_question(request)
-    hits = index.search(
-        request.question,
-        understanding.search_text,
-        request.topic,
-        understanding.intents,
-        DEV_SEARCH_LIMIT,
-    )
+    if hits_for is not None:
+        hits = hits_for[case["id"]]
+    else:
+        hits = index.search(
+            request.question,
+            understanding.search_text,
+            request.topic,
+            understanding.intents,
+            DEV_SEARCH_LIMIT,
+        )
     answer = compose_dev_answer(understanding, request.question, hits, index)
     by_id = {h.passage.id: h.passage for h in hits}
     relevant = {tuple(r) for r in case["relevant"]}
@@ -142,18 +146,94 @@ def summarise(results: list[dict]) -> dict:
     }
 
 
-def run(directory: Path = DATASET) -> dict:
+async def typesense_hits(index: DevIndex, cases: list[dict], strategy: str) -> dict:
+    """Index the fictional library in an isolated collection and search it with
+    the same code path the API uses for ``strategy``."""
+    from app.core.config import Settings
+    from app.services.dev_typesense import (
+        dev_documents,
+        embedding_text,
+        rebuild_dev_collection,
+        search_development_typesense,
+    )
+    from app.services.embeddings import OllamaEmbedder
+    from app.services.typesense_store import create_typesense_client
+
+    settings = Settings().model_copy(
+        update={
+            "dev_retrieval_strategy": strategy,
+            "dev_typesense_collection": "afyaher_dev_answers_v1",
+        }
+    )
+    passages = [d.passage for d in index.docs]
+    info = vectors = None
+    if strategy != "typesense_keyword":
+        embedder = OllamaEmbedder(
+            settings.ollama_base_url, settings.embedding_model, 120
+        )
+        info = embedder.info()
+        vectors = embedder.embed_documents([embedding_text(p) for p in passages])
+    client = create_typesense_client(settings)
+    try:
+        await rebuild_dev_collection(
+            client,
+            settings.dev_typesense_collection,
+            settings.typesense_collection,
+            dev_documents(passages, index.sources, vectors),
+            info,
+        )
+    finally:
+        await client.api_call.aclose()
+    hits = {}
+    for case in cases:
+        request = EducationalRequest(topic=case["topic"], question=case["question"])
+        understanding = understand_question(request)
+        hits[case["id"]] = await search_development_typesense(
+            settings,
+            passages,
+            request.topic,
+            request.question,
+            understanding.search_text or request.question,
+            understanding.intents,
+            DEV_SEARCH_LIMIT,
+        )
+    return hits
+
+
+def run(directory: Path = DATASET, retrieval: str = "memory") -> dict:
     index = load_library(directory)
     cases = json.loads((directory / "cases.json").read_text("utf-8"))["cases"]
-    results = [evaluate_case(case, index) for case in cases]
-    return {"dataset": directory.name, "summary": summarise(results), "cases": results}
+    hits_for = (
+        None
+        if retrieval == "memory"
+        else asyncio.run(typesense_hits(index, cases, retrieval))
+    )
+    results = [evaluate_case(case, index, hits_for) for case in cases]
+    report = {
+        "dataset": directory.name,
+        "summary": summarise(results),
+        "cases": results,
+    }
+    if retrieval != "memory":
+        report["retrieval"] = retrieval
+    return report
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=BASELINE)
+    parser.add_argument(
+        "--retrieval",
+        default="memory",
+        choices=[
+            "memory",
+            "typesense_keyword",
+            "typesense_semantic",
+            "typesense_hybrid",
+        ],
+    )
     args = parser.parse_args()
-    report = run()
+    report = run(retrieval=args.retrieval)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", "utf-8")
     for key, value in report["summary"].items():
