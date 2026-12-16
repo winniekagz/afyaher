@@ -10,7 +10,7 @@ deterministic retrieval and safety scaffolding, plus the proposed design for ans
 | --- | --- | --- | --- | --- |
 | 1 | Size cap + rate limit | `core/question_limits.py` | 16 KiB body cap, 12 req/60 s per socket peer, 1024-key bound | Works; unsafe behind a proxy (F-07) |
 | 2 | Input validation | `schemas/educational.py:27-47` | strict string, trim, 3-2000 chars, topic enum, `extra=forbid`; 422 never echoes input (`main.py:57`) | Good |
-| 3 | Scope + urgent screen | `services/question_safety.py:28` | NFKC + casefold + regex | **Weak** (F-04) |
+| 3 | Urgent + personal screen, then scope | `services/question_safety.py` (urgent/personal), `services/query_understanding.py` (condition names and variants, selected topic as context, question kind, search text) | NFKC + casefold + regex; safety rules always first | Urgent rules **weak** (F-04); scope improved 16 Dec (M2) |
 | 4 | Corpus check | `services/questions.py:107-110` | no approved passage for topic -> `no_approved_evidence` before touching Typesense | Good; today ends every request here |
 | 5 | Retrieval | `knowledge_search.py:57`, `typesense_store.py:195` | text search on `passage` only, filtered by `topic` and `approval_status`; 4 s timeout; 3 s client timeout | Untested against real content (F-16) |
 | 6 | Passage eligibility/provenance (T-01, 3 Dec) | `validate_search_hit`, `evidence_passages.py`, `assess_provenance` | Converts hits to canonical snapshots; whole-batch resolver re-checks current registry/manifest, exact text, hash, ID, timestamps and metadata versions; duplicates or mismatch -> 503 | Provenance only |

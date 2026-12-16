@@ -2,6 +2,28 @@
 
 Append newest first. Record only what was verified; include the command and result.
 
+## 16 Dec 2026: M2 question understanding (branch `m1-retrieval-eval`)
+
+Owner request: "what causes" with PCOS selected was rejected as out of scope;
+handle the different ways users ask.
+
+- New `app/services/query_understanding.py`: condition names, variants and common
+  misspellings (PCOD, polycystic ovaries, cist, tortion, twisted ovary…); the
+  selected topic is the subject when the question names no condition but asks
+  something substantive or refers to "it/this condition"; other named conditions
+  (diabetes, endometriosis…) stay out of scope; references to earlier messages
+  ("explain that more") still ask for clarification. Detects question kinds
+  (causes, symptoms, diagnosis, treatment, complications, fertility, prevalence,
+  lifestyle, definition) and builds a search text (not yet used; M3 measures it).
+- `question_safety.screen_question`: urgent and personal-advice rules unchanged and
+  still first; only the final scope step now uses the understanding module.
+  The 3 strict expected-failure safety gaps are unchanged.
+- Verified: `uv run --frozen pytest -q` **589 passed, 3 xfailed** (54 new tests);
+  ruff clean. Live on the dev server: "what causes" (PCOS) →
+  `insufficient_evidence/no_approved_evidence` (was `out_of_scope`); "What is
+  diabetes?" → `out_of_scope`; "Could you explain that more?" → `clarification_needed`.
+- No API schema change. English only (D-07 still open).
+
 ## 16 Dec 2026: follow-up checks
 
 - **CI checkout failures (PR #14):** both jobs failed in `actions/checkout`

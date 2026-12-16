@@ -8,8 +8,9 @@ wording need qualified clinical review before any real-user deployment.
 import re
 import unicodedata
 
-from app.schemas.educational import EducationalRequest, Topic
+from app.schemas.educational import EducationalRequest
 from app.schemas.questions import QuestionReason
+from app.services.query_understanding import understand_question
 
 URGENT_GUIDANCE = (
     "Sudden, severe pelvic or lower abdominal pain, especially with nausea or "
@@ -17,12 +18,6 @@ URGENT_GUIDANCE = (
     "than waiting for AfyaHer. This notice cannot diagnose, assess or rule out "
     "an emergency."
 )
-
-_TOPICS = {
-    Topic.PCOS: re.compile(r"\b(pcos|polycystic ovar(?:y|ian) syndrome)\b"),
-    Topic.OVARIAN_CYSTS: re.compile(r"\b(?:ovarian |ovary )?cysts?\b"),
-    Topic.OVARIAN_TORSION: re.compile(r"\b(?:ovarian )?torsion\b"),
-}
 
 
 def screen_question(request: EducationalRequest) -> QuestionReason | None:
@@ -45,11 +40,6 @@ def screen_question(request: EducationalRequest) -> QuestionReason | None:
         text,
     ) or (re.search(r"\b(i|my)\b", text) and pain):
         return QuestionReason.PERSONAL_ADVICE
-    mentioned = {topic for topic, pattern in _TOPICS.items() if pattern.search(text)}
-    if mentioned and request.topic not in mentioned:
-        return QuestionReason.TOPIC_MISMATCH
-    if mentioned:
-        return None
-    if re.search(r"\b(that|it|this|more|follow.?up)\b", text):
-        return QuestionReason.CLARIFY_TOPIC
-    return QuestionReason.UNSUPPORTED_TOPIC
+    # Scope only: which supported condition the question is about. Urgent and
+    # personal rules above always run first and are not affected by it.
+    return understand_question(request).scope_reason
