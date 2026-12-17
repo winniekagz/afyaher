@@ -115,9 +115,34 @@ out.
 - The session id is the opaque conversation id.
 - The host is fixed to `dialogflow.googleapis.com`, and the project id is
   validated.
-- Limitation: `DIALOGFLOW_ACCESS_TOKEN` is a short-lived Google OAuth token.
-  Refreshing it needs `google-auth` (a new dependency that is not approved) or a
-  manual refresh. Dialogflow CX would need a different adapter.
+- This adapter supports Dialogflow ES only.
+
+### Dialogflow ES authentication
+
+Keep `INTENT_RECOGNIZER=local` for offline testing. The local rules need no Google
+credentials. Live calls still require separate approval. Use synthetic messages only.
+
+For an approved private test, set `CONVERSATION_ENABLED=true`,
+`INTENT_RECOGNIZER=dialogflow` and `DIALOGFLOW_PROJECT_ID` in `backend/.env`.
+Choose the project containing the ES agent. Leave `DIALOGFLOW_ACCESS_TOKEN` empty
+to use [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials).
+The identity needs permission to call [detectIntent](https://docs.cloud.google.com/dialogflow/es/docs/reference/rest/v2/projects.agent.sessions/detectIntent).
+
+- For a local backend, run `gcloud auth application-default login` under the same
+  OS user as the API. Alternatively, export `GOOGLE_APPLICATION_CREDENTIALS` in
+  the backend process environment pointing to a trusted credential configuration
+  outside the repository. The settings loader alone does not export variables.
+  Containers need a readable path inside the container, mounted read-only.
+- The first eligible message triggers discovery. The backend caches credentials
+  in memory and lets `google-auth` refresh missing or expiring access tokens before
+  requests. Authentication and the REST call share `DIALOGFLOW_TIMEOUT_SECONDS`
+  (default 3 seconds). Discovery failures, refresh failures, rejected requests and
+  timeouts return local results without replaying the message.
+- For temporary development testing, a nonempty `DIALOGFLOW_ACCESS_TOKEN`
+  takes precedence and bypasses ADC. It cannot refresh. If rejected, local rules
+  apply. Clear it and restart the backend to restore ADC.
+- Keep credentials out of source control, frontend settings, logs and screenshots.
+  Offline tests use fake credentials and a fake REST transport.
 
 **Why urgent screening comes before Dialogflow:** so that urgent wording is never
 delayed by, or dependent on, a third-party call. Even so, every non-urgent message

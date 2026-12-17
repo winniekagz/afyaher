@@ -49,7 +49,7 @@ future content-governance decision; upstream changes cannot be inferred.
 
 ### Architecture v2 proposals (reassessment, 16 Dec 2026)
 
-None of these is approved. Phases that depend on them stop until the owner decides.
+Decisions remain proposals except where acceptance is recorded below.
 Context: [ARCHITECTURE.md](../ARCHITECTURE.md#architecture-v2-proposed-16-dec-2026).
 
 | ID | Decision | Recommendation | Why | Blocks |
@@ -63,7 +63,24 @@ Context: [ARCHITECTURE.md](../ARCHITECTURE.md#architecture-v2-proposed-16-dec-20
 | ADR-10 | Retire legacy paths | Remove the OpenRouter research helper and `/education/ask` (with D-10) | Reduce attack surface and duplicate paths | T-08 |
 | ADR-11 | Conversation channels (web, mobile, WhatsApp via Twilio) | Keep as a disabled-by-default experiment with fictional mock evidence; WhatsApp never shows `development_unreviewed` answers. Conflicts with WhatsApp and native apps being out of scope in `CLAUDE.md` and `PRD.md`: the owner must change scope before any non-test use | Owner request of 16 Dec 2026; see [CONVERSATION_EXPERIMENT.md](../engineering/CONVERSATION_EXPERIMENT.md) | Sandbox, real evidence |
 | ADR-12 | Server-side conversation state for WhatsApp | In-memory, 30-minute TTL, capped; topic, step and message IDs only; no text, no phone numbers (HMAC id); single process | WhatsApp clients can't hold context (an exception to ADR-06); Redis is excluded and a database would be chat history | ADR-11 |
-| ADR-13 | Dialogflow ES for intent recognition | Optional; local rules by default; urgent screen runs before it; fallback on any failure; needs a Google data-handling review and a token-refresh decision (`google-auth` dependency) | It sends message text to Google | Live Dialogflow |
+| ADR-13 | Dialogflow ES for intent recognition | Optional; local rules by default; urgent screen runs before it; fallback on any failure; uses approved google-auth ADC with manual development override, pending Google data-handling review for real use | It sends message text to Google | Live Dialogflow |
+
+### Provisional local decisions, 17 December 2026
+
+Owner approval covers one adult tester, their own phone and synthetic messages.
+No change to public release scope or clinical review requirements.
+
+- **ADR-11** — Use a dedicated loopback FastAPI entry point for the signed POST
+  only. Restrict it to the tester via a locally entered sender HMAC. No public
+  API, development answers, docs, search or model endpoints. Disable tunnel
+  inspection and close the tunnel immediately after testing.
+- **ADR-12** — Keep the existing bounded volatile store. Clear it for the sender
+  if a signed opt-out reaches the app. Twilio controls Sandbox membership.
+  Duplicate suppression expires and does not authenticate message freshness.
+- **ADR-13** — Stage 1 forces local recognition. Stage 2 may reuse the owner's
+  ES intents after setup, with automatic ADC refresh. Screen urgent wording
+  first, then personal diagnostic requests before sending text to Google.
+  No medical knowledge or answers in Dialogflow.
 
 ## Open
 

@@ -13,14 +13,22 @@ the AfyaHer safety screen and evidence service.
 
 import asyncio
 import json
+import logging
 import re
+import threading
+import time
 import unicodedata
 import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 from urllib.parse import quote
+
+import google.auth
+from google.auth.credentials import Credentials
+from google.auth.transport import Response
+from google.auth.transport.requests import Request
 
 from app.schemas.conversation import IntentName
 from app.schemas.educational import Topic
@@ -112,6 +120,7 @@ class DialogflowUnavailable(Exception):
 
 
 DIALOGFLOW_HOST = "https://dialogflow.googleapis.com"
+DIALOGFLOW_SCOPE = "https://www.googleapis.com/auth/dialogflow"
 PROJECT_ID = re.compile(r"^[a-z][a-z0-9-]{4,29}$")
 
 
@@ -120,14 +129,13 @@ class DialogflowRecognizer:
 
     The agent may return a ``topic`` parameter for ``select_topic``; it is accepted
     only if it is a menu topic. The session id is the opaque conversation id, never
-    a phone number. The access token is short-lived (Google OAuth); refreshing it
-    needs google-auth, a new dependency that has not been approved.
+    a phone number. A temporary manual token overrides lazy, refreshable ADC.
     """
 
     def __init__(
         self,
         project_id: str,
-        access_token: str,
+        access_token: str = "",
         timeout_seconds: float = 3.0,
         min_confidence: float = 0.5,
         transport: Transport = _urllib_post,
@@ -135,10 +143,10 @@ class DialogflowRecognizer:
     ):
         if not PROJECT_ID.match(project_id):
             raise ValueError("invalid Dialogflow project id")
-        if not access_token:
-            raise ValueError("missing Dialogflow access token")
         self.project_id = project_id
-        self._token = access_token
+        self._token = access_token.strip()
+        self._credentials: Credentials | None = None
+        self._auth_lock = threading.Lock()
         self.timeout_seconds = timeout_seconds
         self.min_confidence = min_confidence
         self._transport = transport
@@ -153,6 +161,59 @@ class DialogflowRecognizer:
         except (DialogflowUnavailable, TimeoutError):
             return self._fallback.recognize_sync(text, step)
 
+    def _authorize(self, url: str, headers: dict[str, str], deadline: float) -> None:
+        if self._token:
+            headers["Authorization"] = f"Bearer {self._token}"
+            return
+
+        def bounded_request(
+            url: str,
+            method: str = "GET",
+            body: bytes | None = None,
+            headers: dict[str, str] | None = None,
+            timeout: float | None = None,
+            **kwargs: Any,
+        ) -> Response:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError
+            # Google transport debug records can include headers and bodies.
+            logger = logging.getLogger("google.auth.transport.requests")
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.setLevel(logging.INFO)
+            request = Request()
+            try:
+                return request(
+                    url,
+                    method,
+                    body,
+                    headers,
+                    min(timeout or remaining, remaining),
+                    **kwargs,
+                )
+            finally:
+                request.session.close()
+
+        # Only discovery and refresh need serialization. Never hold the lock
+        # during detectIntent or retry a message after a failed POST.
+        if not self._auth_lock.acquire(timeout=self.timeout_seconds):
+            raise TimeoutError
+        try:
+            if time.monotonic() >= deadline:
+                raise TimeoutError
+            if self._credentials is None:
+                self._credentials, _ = google.auth.default(
+                    scopes=[DIALOGFLOW_SCOPE], request=bounded_request
+                )
+            self._credentials.before_request(bounded_request, "POST", url, headers)
+            if not self._credentials.token or not headers.get("authorization"):
+                raise DialogflowUnavailable("missing authorization")
+        except Exception:
+            # Provider exceptions can contain credential data.
+            raise DialogflowUnavailable("authentication failed") from None
+        finally:
+            self._auth_lock.release()
+
     def _detect(self, text: str, step: Step, conversation_id: str) -> Intent:
         url = (
             f"{DIALOGFLOW_HOST}/v2/projects/{self.project_id}/agent/sessions/"
@@ -161,16 +222,20 @@ class DialogflowRecognizer:
         body = json.dumps(
             {"queryInput": {"text": {"text": text, "languageCode": "en"}}}
         ).encode()
-        headers = {
-            "Authorization": f"Bearer {self._token}",
-            "Content-Type": "application/json; charset=utf-8",
-        }
+        headers = {"Content-Type": "application/json; charset=utf-8"}
+        timeout = self.timeout_seconds
+        deadline = time.monotonic() + timeout
         try:
-            raw = self._transport(url, body, headers, self.timeout_seconds)
+            self._authorize(url, headers, deadline)
+            if not self._token:
+                timeout = deadline - time.monotonic()
+                if timeout <= 0:
+                    raise TimeoutError
+            raw = self._transport(url, body, headers, timeout)
             result = json.loads(raw)["queryResult"]
-        except (OSError, urllib.error.URLError, ValueError, KeyError, TypeError) as e:
+        except (OSError, urllib.error.URLError, ValueError, KeyError, TypeError):
             # Error details can include request data; do not keep them.
-            raise DialogflowUnavailable("detectIntent failed") from e
+            raise DialogflowUnavailable("detectIntent failed") from None
         return self._map(result, text, step)
 
     def _map(self, result: object, text: str, step: Step) -> Intent:
