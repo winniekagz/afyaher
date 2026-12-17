@@ -66,9 +66,47 @@ def is_synthetic(source: DevSource) -> bool:
     )
 
 
+# Version-of-record checks and attribution in docs/knowledge-base/DEV_INDEX.md.
+CC_BY = "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+CLEARED_ARTICLES = {
+    "pmc9964744-pcos-review": (
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9964744/",
+        "Polycystic Ovary Syndrome: Etiology, Current Management, "
+        "and Future Therapeutics",
+        "Singh, Pal, Shubham, Sarma, Verma, Marotta & Kumar (2023), "
+        "doi:10.3390/jcm12041454",
+    ),
+    "tog2025-ovarian-torsion": (
+        "https://doi.org/10.1111/tog.12985",
+        "Ovarian torsion: a modern approach to management",
+        "Bailey, Moore, De & Holland (2025), doi:10.1111/tog.12985",
+    ),
+    "ghafari2025-pcos-review": (
+        "https://doi.org/10.1016/j.endmts.2025.100228",
+        "The last update on polycystic ovary syndrome (PCOS), "
+        "diagnosis criteria, and novel treatment",
+        "Ghafari, Maftoohi, Samarin, Barani, Banimohammad & Samie (2025), "
+        "doi:10.1016/j.endmts.2025.100228",
+    ),
+}
+
+
 def index_permitted(source: DevSource) -> bool:
-    """Synthetic fixtures, or a real source the owner has explicitly cleared."""
-    return is_synthetic(source) or source.search_index_permitted
+    """A local flag alone cannot clear a new article or a different licence."""
+    if is_synthetic(source):
+        return True
+    record = CLEARED_ARTICLES.get(source.id)
+    if not record or not source.search_index_permitted:
+        return False
+    url, title, attribution = record
+    return (
+        str(source.url) == url
+        and source.title == title
+        and source.licence == CC_BY
+        and attribution in source.publisher
+        and CC_BY in source.publisher
+        and "Selected excerpts, reformatted for local search." in source.publisher
+    )
 
 
 def dev_collection_schema(name: str, embedding: EmbeddingInfo | None) -> dict:

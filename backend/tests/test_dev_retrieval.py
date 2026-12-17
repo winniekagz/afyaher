@@ -181,3 +181,27 @@ def test_load_rejects_passage_without_listed_source(tmp_path):
     path.write_text(_payload(build_passages(TORSION, SECTIONS), []), "utf-8")
     with pytest.raises(DevLibraryError):
         DevIndex.load(path)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"licence": "CC BY-NC-ND 4.0"},
+        {"url": "https://my.clevelandclinic.org/example"},
+    ],
+)
+def test_restricted_material_is_not_loaded(tmp_path, fields):
+    source = make_source(search_index_permitted=True, **fields)
+    passages = build_passages(source, [("Intro", "Fictional sample.")])
+    path = tmp_path / "library.json"
+    path.write_text(
+        json.dumps(
+            {
+                "scope": "development_unreviewed",
+                "sources": [source.model_dump(mode="json")],
+                "passages": [p.model_dump(mode="json") for p in passages],
+            }
+        )
+    )
+    index = DevIndex.load(path)
+    assert not index.sources and not index.docs

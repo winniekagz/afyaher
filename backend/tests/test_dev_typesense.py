@@ -9,6 +9,8 @@ from app.schemas.dev_evidence import DevSource
 from app.schemas.educational import Topic
 from app.services.dev_sources import build_passages
 from app.services.dev_typesense import (
+    CC_BY,
+    CLEARED_ARTICLES,
     DevCollectionError,
     DevTypesenseRetriever,
     check_dev_collection_name,
@@ -59,7 +61,7 @@ def test_index_permission_needs_synthetic_or_explicit_owner_flag():
     real = source("statpearls-x", url="https://ncbi.example.org/x", licence="CC BY")
     assert index_permitted(SYNTHETIC)
     assert not index_permitted(real)
-    assert index_permitted(real.model_copy(update={"search_index_permitted": True}))
+    assert not index_permitted(real.model_copy(update={"search_index_permitted": True}))
     # A synthetic-looking id on a real URL is not synthetic.
     assert not index_permitted(source("synthetic-x", url="https://real.example.org/x"))
     with pytest.raises(DevCollectionError):
@@ -181,3 +183,27 @@ def test_query_embeddings_from_another_model_build_are_refused(metadata):
     )
     with pytest.raises(DevCollectionError):
         asyncio.run(retriever.check_embedding(INFO))
+
+
+@pytest.mark.parametrize("article", CLEARED_ARTICLES)
+def test_clearance_bound_to_article_and_attribution(article):
+    url, title, credit = CLEARED_ARTICLES[article]
+    cleared = source(
+        article,
+        url=url,
+        title=title,
+        licence=CC_BY,
+        publisher=(
+            f"{credit} | {CC_BY} | Selected excerpts, reformatted for local search."
+        ),
+        search_index_permitted=True,
+    )
+    assert index_permitted(cleared)
+    for change in (
+        {"licence": "CC BY-NC-ND 4.0"},
+        {"publisher": "no credit"},
+        {"search_index_permitted": False},
+        {"title": "different work"},
+        {"url": "https://my.clevelandclinic.org/"},
+    ):
+        assert not index_permitted(cleared.model_copy(update=change))

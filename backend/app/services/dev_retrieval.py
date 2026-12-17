@@ -134,7 +134,16 @@ class DevIndex:
             raise DevLibraryError(
                 f"Cannot load development library: {error}"
             ) from error
-        return cls(passages, sources)
+        # Keep rights-restricted local files out of both BM25 and Typesense.
+        sources = [
+            s
+            for s in sources
+            if "by-nc-nd" not in s.licence.casefold()
+            and "clevelandclinic.org" not in (s.url.host or "")
+            and "cleveland clinic" not in s.publisher.casefold()
+        ]
+        allowed = {s.id for s in sources}
+        return cls([p for p in passages if p.source_id in allowed], sources)
 
     def _bm25(self, doc: _Doc, terms: set[str]) -> float:
         n = len(self.docs)
