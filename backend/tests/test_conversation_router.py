@@ -329,3 +329,42 @@ def test_select_topic_intent_without_topic_is_not_trusted():
 
     reply = Session(make_router(recognizer=NoTopic())).send("something")
     assert reply.kind == ReplyKind.CLARIFICATION
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "how do I know if I have pcos",
+        "Could I have ovarian cysts?",
+        "Can you tell whether I have PCOS?",
+        "I think I might have PCOS",
+        "Can I self-diagnose PCOS?",
+        "Do I have PCOS?",
+    ],
+)
+def test_self_assessment_refused_before_intent(text):
+    spy = SpyRecognizer()
+    chat = Session(make_router(recognizer=spy), Channel.WHATSAPP)
+    assert chat.send(text).kind == ReplyKind.OUT_OF_SCOPE
+    assert spy.calls == 0
+
+
+def test_urgent_screen_still_precedes_self_assessment():
+    chat = Session(make_router(), Channel.WHATSAPP)
+    assert (
+        chat.send("Could I have PCOS? Sudden severe pelvic pain").kind
+        == ReplyKind.URGENT
+    )
+
+
+def test_diagnosis_education_is_still_routed():
+    chat = Session(make_router(), Channel.WHATSAPP)
+    assert chat.send("How is PCOS diagnosed?").kind == ReplyKind.ANSWER
+
+
+def test_duplicate_window_is_bounded():
+    store = ConversationStore()
+    for i in range(51):
+        assert store.claim(CID, str(i))
+    assert not store.claim(CID, "50")
+    assert store.claim(CID, "0")

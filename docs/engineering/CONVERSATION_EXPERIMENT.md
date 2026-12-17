@@ -16,7 +16,7 @@ What works offline today:
 - a Dialogflow ES adapter, tested only against a fake transport;
 - temporary in-memory state.
 
-Not done, because each step needs the owner's accounts and approval:
+Pending live verification or further approval:
 - connecting the Twilio sandbox;
 - opening a public tunnel;
 - making live Dialogflow calls;
@@ -52,7 +52,7 @@ User's phone -> WhatsApp (Meta) -> Twilio -> HTTPS POST (form body, X-Twilio-Sig
       6. From -> HMAC-SHA256 -> opaque conversation id ("wa_..."); the number is dropped
       7. ConversationRouter.handle(ConversationRequest)
            a. duplicate MessageSid -> empty reply
-           b. urgent wording -> fixed urgent guidance (before any intent service)
+           b. urgent wording first, then self-assessment refusal before recognition
            c. intent: local rules, or Dialogflow with local fallback on error or timeout
            d. guided flows -> fixed copy
            e. questions -> existing screen_question (personal advice, scope)
@@ -112,7 +112,7 @@ out.
   parameter is accepted only if it is a menu topic.
 - Results below 0.5 confidence, unknown intents, bad responses, network errors
   and timeouts all fall back to the local rules.
-- The session id is the opaque conversation id.
+- Opaque IDs over the [ES limit of 36 characters](https://docs.cloud.google.com/dialogflow/es/docs/agents-sessions) are hashed to 36 hex characters.
 - The host is fixed to `dialogflow.googleapis.com`, and the project id is
   validated.
 - This adapter supports Dialogflow ES only.
@@ -145,8 +145,8 @@ The identity needs permission to call [detectIntent](https://docs.cloud.google.c
   Offline tests use fake credentials and a fake REST transport.
 
 **Why urgent screening comes before Dialogflow:** so that urgent wording is never
-delayed by, or dependent on, a third-party call. Even so, every non-urgent message
-is still sent to Google when Dialogflow is on. See the privacy review below.
+delayed by, or dependent on, a third-party call. Even so, messages that pass urgent and personal self-assessment
+screening are sent to Google when Dialogflow is on. See the privacy review below.
 
 ## Session state (milestone 10)
 
@@ -251,7 +251,7 @@ review has been done.
   - Twilio's data processing addendum;
   - message-body retention and redaction settings;
   - the region.
-- **Google (Dialogflow).** Every non-urgent message text is sent to Google.
+- **Google (Dialogflow).** Eligible message text is sent to Google when enabled.
   Review:
   - the data processing terms;
   - agent interaction logging and data retention settings;
@@ -265,28 +265,76 @@ review has been done.
     text, numbers and tokens are absent.
   - Uvicorn access logs record path and status only.
 
-## Connecting the Twilio sandbox (milestone 4): pending approval
+## Stage 1 — owner-only WhatsApp Sandbox
 
-Each step needs the owner's accounts or exposes a local server to the internet,
-so none has been done:
+Use the [Twilio Sandbox guide](https://www.twilio.com/docs/whatsapp/sandbox).
+Only the owner's joined phone and synthetic messages are approved. Twilio,
+Meta and the tunnel operator may process phone numbers and message content.
+Do not capture or share credentials, traffic dumps or screenshots.
 
-1. In the owner's Twilio account, join the WhatsApp Sandbox from the owner's own
-   phone only.
-2. Start a tunnel to `127.0.0.1:8010` with a random URL. Keep it running only
-   during a test session, then close it.
-3. Put the tunnel URL plus `/api/v1/channels/whatsapp/webhook` into the sandbox's
-   "When a message comes in" field. Put the identical string in
-   `TWILIO_WEBHOOK_URL`.
-4. In the local `.env` only, set `WHATSAPP_ENABLED=true`, `TWILIO_AUTH_TOKEN` and a
-   long random `CONVERSATION_ID_SECRET`. Keep `DEV_EVIDENCE_ENABLED=false`.
-5. Send synthetic messages only. Close the tunnel, and set
-   `WHATSAPP_ENABLED=false` afterwards.
+1. Sign in and confirm the Sandbox terms. Send the prefilled join message
+   from the owner's WhatsApp and wait for Twilio's confirmation.
+2. In the ignored `backend/.env`, set `WHATSAPP_ENABLED=true`,
+   `CONVERSATION_ENABLED=false`, `INTENT_RECOGNIZER=local` and
+   `DEV_EVIDENCE_ENABLED=false`. Use the correct account's `TWILIO_AUTH_TOKEN`
+   and a separate high-entropy `CONVERSATION_ID_SECRET` of at least 32 characters.
+   Set `TWILIO_WEBHOOK_URL` to the assigned HTTPS origin followed by
+   `/api/v1/channels/whatsapp/webhook`. No query, fragment or trailing slash.
+3. From `backend/` run `.venv/bin/python -m scripts.whatsapp_sandbox`.
+   Enter the joined number at the hidden prompt with + and country code.
+   Only its keyed HMAC is kept for the sender check. This listener binds to
+   `127.0.0.1:8011` with one POST route. Access logging, proxies' forwarded
+   headers, docs, schema, redirects and WebSockets are disabled. Do not tunnel
+   the main app, frontend, Typesense or Ollama.
+4. Verify unrelated paths return 404 and an unsigned form POST returns 403.
+   Only then use a temporary HTTPS ngrok endpoint with inspection disabled.
+   With an available configured agent and assigned domain, run
+   `ngrok http http://127.0.0.1:8011 --inspect=false --url=YOUR_HTTPS_ORIGIN`
+   in a separate terminal. Check the origin matches the configured URL.
+5. In Sandbox settings set **When a message comes in** to the exact
+   `TWILIO_WEBHOOK_URL`, method POST. Save. Leave status callbacks unset.
+6. Send `Hello`, `1`, `What is PCOS?`, then `bye` separately. Wait for each
+   reply. Expect a menu, topic selection, explicitly fictional answer and
+   goodbye. Send `stop` last to disconnect. Twilio manages membership and
+   may consume STOP without notifying the application. A forwarded signed
+   STOP clears the sender's session and produces empty TwiML.
+7. Close the test tunnel immediately, verify it is absent, stop the listener,
+   remove the temporary webhook from Twilio and set `WHATSAPP_ENABLED=false`.
+
+## Verification record — 17 December 2026
+
+The owner confirmed joining. The prior tunnel to port 3000 was stopped with
+approval and the agent reported zero active tunnels. No live WhatsApp reply
+or live Google call has yet been verified. The general API on port 8010 is
+unsuitable for tunnelling.
+
+The offline suite covered valid and invalid signatures, sender filtering,
+route isolation, duplicate delivery, expiry, bounded storage, opt-out handling,
+urgent precedence, personal refusal, greeting, selection, open questions,
+credential refresh, failure, timeout, local fallback and log exclusions.
+The HMAC test compares against keyed SHA-256, truncated to 40 hex digits.
+Replays are accepted after expiry, eviction, state clearing or process restart.
+Signatures alone cannot prove freshness. Ten signed synthetic TestClient
+turns had median latency 4.29 ms and maximum 6.70 ms. Live network and provider
+latency remain unmeasured.
+
+## Stage 2 — separate local ES verification
+
+After closing the Sandbox tunnel, select the project that owns the existing
+ES agent. Check the [Dialogflow API](https://console.cloud.google.com/apis/library/dialogflow.googleapis.com)
+is enabled and use an identity with detectIntent permission. Follow the ADC
+instructions above. Compare existing intent display names and topic parameters
+with the table before editing the agent. Keep fulfillment and medical content
+out of this integration. Exercise greeting, topic selection and an open-ended
+synthetic prompt against the local recognizer and verify the returned source
+is `dialogflow`. A local fallback alone cannot confirm live connectivity.
+Keep WhatsApp disabled and do not tunnel the JSON API.
 
 ## Known limitations
 
 - The urgent and personal-advice rules are the existing provisional, English-only
-  rules, with the two known gaps: "how do I know if I have pcos" and Swahili
-  urgent wording.
+  rules. Personal self-assessment patterns are provisional. Swahili urgent
+  wording remains a known gap. Clinical review is required.
 - Multi-turn means guided state only. A follow-up such as "tell me more" is
   answered as a new question about the selected topic; no earlier answer is
   remembered.

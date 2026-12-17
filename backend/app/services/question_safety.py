@@ -59,8 +59,25 @@ def is_urgent(question: str) -> bool:
     )
 
 
+def is_self_assessment(question: str) -> bool:
+    """Provisional English requests to infer a condition for the speaker."""
+    text = " ".join(_normalise(question).split())
+    return bool(
+        re.search(
+            r"\b(?:(?:could|might|may|can|do) i (?:possibly |actually )?have|"
+            r"(?:if|whether|think|suspect|mean|means) i (?:might |may |could )?have|"
+            r"i (?:might|may|could) have|"
+            r"(?:assess|diagnose|screen|test) me (?:for|to see)|"
+            r"(?:how (?:can|do) i |can i )?self[- ]diagnose)\b",
+            text,
+        )
+    )
+
+
 def is_personal_advice(question: str) -> bool:
     """Requests for personal diagnosis, treatment or prediction (not exhaustive)."""
+    if is_self_assessment(question):
+        return True
     text = _normalise(question)
     return bool(
         re.search(

@@ -272,3 +272,74 @@ def test_json_endpoint_turns_and_rejects_whatsapp_channel():
         )
         assert bad.status_code == 422
         assert "Invalid request" in bad.text
+
+
+def test_sandbox_isolates_one_phone_and_one_route():
+    from scripts.whatsapp_sandbox import sandbox_app
+
+    sandbox = sandbox_app(settings(conversation_id_secret="x" * 32), SENDER[9:])
+    assert [route.path for route in sandbox.routes] == [PATH]
+    with TestClient(sandbox) as isolated:
+        for path in (
+            "/docs",
+            "/openapi.json",
+            "/api/v1/health",
+            "/api/v1/questions",
+            "/api/v1/conversation",
+            PATH + "/",
+        ):
+            assert isolated.post(path).status_code == 404
+        assert isolated.get(PATH).status_code == 405
+        assert post(isolated, form("hello"), signature="invalid").status_code == 403
+        assert (
+            message(post(isolated, form("hello", sender="whatsapp:+254700000002")))
+            is None
+        )
+        assert len(sandbox.state.conversation.store) == 0
+        assert "PCOS" in message(post(isolated, form("hello")))
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        {"intent_recognizer": "dialogflow"},
+        {"dev_evidence_enabled": True},
+        {"twilio_webhook_url": "https://example.invalid"},
+        {"whatsapp_enabled": False},
+    ],
+)
+def test_stage_one_rejects_unsafe_settings(config):
+    from scripts.whatsapp_sandbox import sandbox_app
+
+    with pytest.raises(ValueError):
+        sandbox_app(settings(conversation_id_secret="x" * 32, **config), SENDER[9:])
+
+
+@pytest.mark.parametrize("fields", [form(" stop "), form("opt out", OptOutType="STOP")])
+def test_forwarded_stop_clears_session_without_reply(client, fields):
+    post(client, form("hello"))
+    store = client.app.state.conversation.store
+    assert len(store) == 1
+    assert post(client, fields, signature="invalid").status_code == 403
+    assert len(store) == 1
+    assert message(post(client, fields)) is None
+    assert len(store) == 0
+
+
+def test_replay_after_expiry_is_accepted(client):
+    from app.services.conversation.state import ConversationStore
+
+    now = 1.0
+    client.app.state.conversation.store = ConversationStore(clock=lambda: now)
+    signed = form("hello")
+    assert message(post(client, signed))
+    assert message(post(client, signed)) is None
+    now += 1801
+    assert message(post(client, signed))
+
+
+def test_sender_key_is_keyed_sha256():
+    import hmac
+
+    digest = hmac.digest(b"fixture", SENDER.encode(), "sha256").hex()
+    assert conversation_key("fixture", SENDER) == "wa_" + digest[:40]

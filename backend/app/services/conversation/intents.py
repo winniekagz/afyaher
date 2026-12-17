@@ -12,6 +12,7 @@ the AfyaHer safety screen and evidence service.
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import re
@@ -215,6 +216,9 @@ class DialogflowRecognizer:
             self._auth_lock.release()
 
     def _detect(self, text: str, step: Step, conversation_id: str) -> Intent:
+        # ES allows 36 characters. The internal WhatsApp HMAC id is longer.
+        if len(conversation_id) > 36:
+            conversation_id = hashlib.sha256(conversation_id.encode()).hexdigest()[:36]
         url = (
             f"{DIALOGFLOW_HOST}/v2/projects/{self.project_id}/agent/sessions/"
             f"{quote(conversation_id, safe='')}:detectIntent"

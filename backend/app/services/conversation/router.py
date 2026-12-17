@@ -38,7 +38,12 @@ from app.services.conversation.intents import (
     LocalIntentRecognizer,
 )
 from app.services.conversation.state import ConversationStore, Step
-from app.services.question_safety import URGENT_GUIDANCE, is_urgent, screen_question
+from app.services.question_safety import (
+    URGENT_GUIDANCE,
+    is_self_assessment,
+    is_urgent,
+    screen_question,
+)
 
 logger = logging.getLogger("afyaher.conversation")
 
@@ -128,6 +133,10 @@ class ConversationRouter:
             self.store.save(cid, state)
             return self._reply(cid, ReplyKind.URGENT, URGENT_GUIDANCE), None
 
+        if is_self_assessment(request.text):
+            self.store.save(cid, state)
+            return self._personal_refusal(cid, state.topic), None
+
         intent = await self._recognize(request.text, state.step, cid)
         name = intent.name
         if name == IntentName.GREETING:
@@ -191,6 +200,16 @@ class ConversationRouter:
             )
             return self.local.recognize_sync(text, step)
 
+    def _personal_refusal(self, cid: str, topic: Topic | None) -> ConversationReply:
+        return self._reply(
+            cid,
+            ReplyKind.OUT_OF_SCOPE,
+            f"I can't answer questions about your own health or what you "
+            f"should do. A clinician can help with that. {SAFETY_LINE}",
+            ["Menu"],
+            topic,
+        )
+
     async def _question(
         self, request: ConversationRequest, topic: Topic | None
     ) -> ConversationReply:
@@ -217,14 +236,7 @@ class ConversationRouter:
         if reason == QuestionReason.URGENT_NOTICE:
             return self._reply(cid, ReplyKind.URGENT, URGENT_GUIDANCE, topic=topic)
         if reason == QuestionReason.PERSONAL_ADVICE:
-            return self._reply(
-                cid,
-                ReplyKind.OUT_OF_SCOPE,
-                f"I can't answer questions about your own health or what you "
-                f"should do. A clinician can help with that. {SAFETY_LINE}",
-                ["Menu"],
-                topic,
-            )
+            return self._personal_refusal(cid, topic)
         if reason == QuestionReason.UNSUPPORTED_TOPIC:
             return self._reply(
                 cid,

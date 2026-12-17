@@ -278,3 +278,13 @@ def test_refresh_transport_timeout_is_bounded(adc, monkeypatch):
     assert run(recognizer, "hello").source == "local"
     assert 0 < request.call_args.args[4] <= 3
     assert not transport.calls
+
+
+def test_dialogflow_session_shortens_long_opaque_id():
+    transport = FakeTransport(query_result("help"))
+    recognizer = dialogflow(transport)
+    for key in ("a", "a", "b"):
+        run(recognizer, "hello", cid="wa_" + key * 40)
+    ids = [call[0].split("/")[-1].split(":")[0] for call in transport.calls]
+    assert ids[0] == ids[1] != ids[2]
+    assert all(len(value) == 36 for value in ids)

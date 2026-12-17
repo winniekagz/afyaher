@@ -5,6 +5,7 @@ Thin adapters: they translate the channel's wire format into a
 Never log message bodies, phone numbers or signatures here.
 """
 
+import hmac
 import logging
 import re
 
@@ -116,6 +117,14 @@ async def whatsapp_webhook(request: Request) -> Response:
     text = form.get("Body", "").strip()
     if not sender.startswith("whatsapp:") or not MESSAGE_SID.match(sid):
         raise HTTPException(status_code=400)
+    cid = conversation_key(secret, sender)
+    allowed = getattr(request.app.state, "allowed_sender", None)
+    if allowed is not None and not hmac.compare_digest(cid, allowed):
+        return _xml(None)
+    # Twilio usually consumes STOP. Never route a forwarded opt-out to an intent.
+    if text.casefold() == "stop" or form.get("OptOutType", "").upper() == "STOP":
+        _router(request).store.forget(cid)
+        return _xml(None)
     if not text:
         # Media and location messages are not downloaded or processed.
         return _xml("I can only read text messages. Reply HELP for options.")
@@ -125,7 +134,7 @@ async def whatsapp_webhook(request: Request) -> Response:
     reply = await _router(request).handle(
         ConversationRequest(
             channel=Channel.WHATSAPP,
-            conversation_id=conversation_key(secret, sender),
+            conversation_id=cid,
             message_id=sid,
             text=text,
         )
