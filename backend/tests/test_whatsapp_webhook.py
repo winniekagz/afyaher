@@ -343,3 +343,19 @@ def test_sender_key_is_keyed_sha256():
 
     digest = hmac.digest(b"fixture", SENDER.encode(), "sha256").hex()
     assert conversation_key("fixture", SENDER) == "wa_" + digest[:40]
+
+
+def test_isolated_sandbox_refuses_non_mock_engine(monkeypatch):
+    from types import SimpleNamespace
+
+    from scripts import whatsapp_sandbox
+
+    monkeypatch.setattr(
+        whatsapp_sandbox,
+        "build_conversation_router",
+        lambda settings: SimpleNamespace(evidence=object()),
+    )
+    with pytest.raises(ValueError, match="fictional evidence"):
+        whatsapp_sandbox.sandbox_app(
+            settings(conversation_id_secret="x" * 32), SENDER[9:]
+        )

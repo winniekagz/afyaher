@@ -120,7 +120,7 @@ out.
 ### Dialogflow ES authentication
 
 Keep `INTENT_RECOGNIZER=local` for offline testing. The local rules need no Google
-credentials. Live calls still require separate approval. Use synthetic messages only.
+credentials. Live tests require the owner’s Google account setup. Use synthetic messages only.
 
 For an approved private test, set `CONVERSATION_ENABLED=true`,
 `INTENT_RECOGNIZER=dialogflow` and `DIALOGFLOW_PROJECT_ID` in `backend/.env`.
@@ -289,8 +289,9 @@ Do not capture or share credentials, traffic dumps or screenshots.
 4. Verify unrelated paths return 404 and an unsigned form POST returns 403.
    Only then use a temporary HTTPS ngrok endpoint with inspection disabled.
    With an available configured agent and assigned domain, run
-   `ngrok http http://127.0.0.1:8011 --inspect=false --url=YOUR_HTTPS_ORIGIN`
-   in a separate terminal. Check the origin matches the configured URL.
+   `ngrok http http://127.0.0.1:8011 --inspect=false` in a separate terminal.
+   Verify the assigned HTTPS origin and inspection setting. If the origin has
+   changed, update the webhook URL and restart the listener before testing.
 5. In Sandbox settings set **When a message comes in** to the exact
    `TWILIO_WEBHOOK_URL`, method POST. Save. Leave status callbacks unset.
 6. Send `Hello`, `1`, `What is PCOS?`, then `bye` separately. Wait for each
@@ -316,7 +317,36 @@ The HMAC test compares against keyed SHA-256, truncated to 40 hex digits.
 Replays are accepted after expiry, eviction, state clearing or process restart.
 Signatures alone cannot prove freshness. Ten signed synthetic TestClient
 turns had median latency 4.29 ms and maximum 6.70 ms. Live network and provider
-latency remain unmeasured.
+latency for a valid Twilio message remain unmeasured.
+
+The originally configured domain was unavailable on the working ngrok account.
+With the owner's approval the test switched to the assigned free HTTPS domain.
+Inspection was disabled. Public POST probes to health, OpenAPI, questions and
+conversation returned 404. An intentional unsigned webhook probe returned 403
+in 1,338 ms and produced the expected signature rejection warning. A signed
+loopback POST for a synthetic sender outside the allowlist returned 200 with
+empty TwiML in 11.30 ms. This verifies URL loading and sender exclusion only.
+
+The owner initially received Twilio's demo reply. The incoming field later
+showed the correct webhook and POST method. One additional connection was
+observed after the probes. With inspection off, this cannot establish a valid
+Twilio delivery or an AfyaHer reply. The temporary agent subsequently timed
+out. Its management port was offline and the other agent listed zero tunnels.
+WhatsApp was disabled for future backend starts. Stop the existing loopback
+listener and remove the temporary URL in Twilio. Reconfirm the assigned domain
+before any retry. Live menu, topic, fictional answer, STOP and end-to-end latency
+remain unverified.
+
+Backend verification from `backend/` used `uv lock --check`,
+`.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and
+`timeout 90 .venv/bin/pytest -q`. Lock and lint checks passed, 102 files were
+formatted, 894 tests passed, one known Swahili gap was expected to fail and
+Starlette emitted one TestClient deprecation warning.
+
+A subsequent workspace run with the isolated listener's explicit mock-only
+guard and concurrent evidence-engine edits passed 906 tests with the same
+expected failure and warning. Ruff lint and formatting passed across 103 files.
+The isolated listener rejects a non-mock engine before binding a port.
 
 ## Stage 2 — separate local ES verification
 
@@ -338,7 +368,6 @@ Keep WhatsApp disabled and do not tunnel the JSON API.
 - Multi-turn means guided state only. A follow-up such as "tell me more" is
   answered as a new question about the selected topic; no earlier answer is
   remembered.
-- The rate limit is per client IP. All WhatsApp traffic arrives from Twilio's
-  addresses and shares one limit of 12 per minute, which is enough for a sandbox
-  only.
+- The isolated listener ignores proxy headers. Requests through the tunnel
+  share the loopback limit of 12 webhook POSTs per minute.
 - All copy is provisional and needs product and clinical review.
