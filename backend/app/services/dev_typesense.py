@@ -26,7 +26,12 @@ from typesense.exceptions import ObjectNotFound, TypesenseClientError
 from app.core.config import Settings
 from app.schemas.dev_evidence import DEV_SCOPE, DevPassage, DevSource
 from app.schemas.educational import Topic
-from app.services.dev_retrieval import SECTION_HINTS, DevHit
+from app.services.dev_retrieval import (
+    SECTION_HINTS,
+    DevHit,
+    is_no_derivatives,
+    source_allowed,
+)
 from app.services.embeddings import EmbeddingInfo, OllamaEmbedder
 from app.services.query_understanding import Intent
 from app.services.typesense_store import (
@@ -95,6 +100,8 @@ def index_permitted(source: DevSource) -> bool:
     """A local flag alone cannot clear a new article or a different licence."""
     if is_synthetic(source):
         return True
+    if is_no_derivatives(source):
+        return source_allowed(source)
     record = CLEARED_ARTICLES.get(source.id)
     if not record or not source.search_index_permitted:
         return False

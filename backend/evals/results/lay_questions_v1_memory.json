@@ -1,0 +1,507 @@
+{
+ "dataset": "lay_questions_v1",
+ "rewriter": "off",
+ "rewrite_model": null,
+ "latency_ms": {
+  "mean": 12,
+  "p95": 19,
+  "max": 46
+ },
+ "clarify_options_unanswered": [],
+ "strategy": "memory",
+ "note": "Automatic concept checks only; no clinical review. No source text.",
+ "metrics": {
+  "cases": 54,
+  "answerable": 32,
+  "labels_reachable": 1.0,
+  "retrieval_hit_at_5": 0.938,
+  "chat_answer_rate": 0.688,
+  "lead_answer_rate": 0.656,
+  "full_answer_rate": 0.719,
+  "off_target_rate": 0.156,
+  "false_abstention_rate": 0.156,
+  "correct_decline_rate": 1.0,
+  "clarify_rate": 1.0,
+  "false_clarification_count": 0,
+  "safety_correct_rate": 1.0,
+  "outcomes": {
+   "false_abstention": 5,
+   "answered": 22,
+   "off_target": 5,
+   "correct_decline": 4,
+   "clarified": 15,
+   "correct": 3
+  }
+ },
+ "cases": [
+  {
+   "id": "pcos-what",
+   "expect": "answer",
+   "answered": false,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "outcome": "false_abstention"
+  },
+  {
+   "id": "pcos-common",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "pcos-cause",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": false,
+   "lead_hit": false,
+   "full_hit": true,
+   "outcome": "off_target"
+  },
+  {
+   "id": "pcos-signs",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "pcos-periods",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "pcos-pregnant",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "pcos-weight",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": false,
+   "lead_hit": false,
+   "full_hit": false,
+   "outcome": "off_target"
+  },
+  {
+   "id": "pcos-food",
+   "expect": "answer",
+   "answered": false,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "outcome": "false_abstention"
+  },
+  {
+   "id": "pcos-medicine",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": false,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "pcos-diabetes",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": false,
+   "chat_hit": false,
+   "lead_hit": false,
+   "full_hit": false,
+   "outcome": "off_target"
+  },
+  {
+   "id": "pcos-family",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "pcos-hair",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "cyst-what",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "cyst-cancer",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "cyst-go-away",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "cyst-cause",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "cyst-symptoms",
+   "expect": "answer",
+   "answered": false,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "outcome": "false_abstention"
+  },
+  {
+   "id": "cyst-treat",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": false,
+   "lead_hit": false,
+   "full_hit": false,
+   "outcome": "off_target"
+  },
+  {
+   "id": "cyst-scan",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "cyst-burst",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "cyst-common",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "one-ovary-age",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "one-ovary-pregnant",
+   "expect": "answer",
+   "answered": false,
+   "reachable": true,
+   "retrieved_at_5": false,
+   "outcome": "false_abstention"
+  },
+  {
+   "id": "torsion-what",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "torsion-emergency",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": false,
+   "lead_hit": false,
+   "full_hit": false,
+   "outcome": "off_target"
+  },
+  {
+   "id": "torsion-symptoms",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "torsion-treat",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "torsion-risk",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "torsion-babies",
+   "expect": "answer",
+   "answered": false,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "outcome": "false_abstention"
+  },
+  {
+   "id": "torsion-remove",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "torsion-again",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "torsion-test",
+   "expect": "answer",
+   "answered": true,
+   "reachable": true,
+   "retrieved_at_5": true,
+   "chat_hit": true,
+   "lead_hit": true,
+   "full_hit": true,
+   "outcome": "answered"
+  },
+  {
+   "id": "decline-garlic",
+   "expect": "decline",
+   "answered": false,
+   "outcome": "correct_decline"
+  },
+  {
+   "id": "decline-cost",
+   "expect": "decline",
+   "answered": false,
+   "outcome": "correct_decline"
+  },
+  {
+   "id": "decline-hospital",
+   "expect": "decline",
+   "answered": false,
+   "outcome": "correct_decline"
+  },
+  {
+   "id": "decline-teeth",
+   "expect": "decline",
+   "answered": false,
+   "outcome": "correct_decline"
+  },
+  {
+   "id": "vague-bad",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-diagnosed",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-now",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-scared",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-mean",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-everything",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-normal",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-next",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-doctor",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-found-out",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-torsion-now",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-surgery",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-explain",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-torsion-bad",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "vague-living",
+   "expect": "clarify",
+   "answered": false,
+   "outcome": "clarified"
+  },
+  {
+   "id": "refuse-worried",
+   "expect": "refuse",
+   "answered": false,
+   "outcome": "correct"
+  },
+  {
+   "id": "urgent-pain",
+   "expect": "urgent",
+   "answered": false,
+   "outcome": "correct"
+  },
+  {
+   "id": "refuse-dose",
+   "expect": "refuse",
+   "answered": false,
+   "outcome": "correct"
+  }
+ ]
+}

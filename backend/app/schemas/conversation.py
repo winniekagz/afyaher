@@ -69,6 +69,10 @@ class ConversationRequest(BaseModel):
     conversation_id: Identifier
     message_id: Identifier
     text: str = Field(max_length=2000)
+    # Client-held context (ADR-06): web and app send the topic they last saw, so
+    # a server restart or expiry does not lose it. WhatsApp cannot; it relies on
+    # the short-lived server state. Never message text.
+    topic: Topic | None = None
 
     @field_validator("text", mode="before")
     @classmethod

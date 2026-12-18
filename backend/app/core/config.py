@@ -37,8 +37,15 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:11434"
     embedding_model: str = "nomic-embed-text"
     ollama_timeout_seconds: float = 10.0
-    # Conversation experiment (web/mobile JSON and WhatsApp). Off by default; uses
-    # the fictional mock evidence service only. See CONVERSATION_EXPERIMENT.md.
+    # First model step (17 Dec 2026): a local chat model rewrites everyday
+    # questions into search terms. Used for search only, never shown; any
+    # failure falls back to the rules. "off" until measured on the lay set.
+    query_rewriter: Literal["off", "ollama"] = "off"
+    rewrite_model: str = "llama3.2"
+    rewrite_timeout_seconds: float = 6.0
+    # Conversation experiment (web/mobile JSON and WhatsApp). Off by default. Uses
+    # the shared evidence engine behind /api/v1/questions (development answers only
+    # when DEV_EVIDENCE_ENABLED). See CONVERSATION_EXPERIMENT.md.
     conversation_enabled: bool = False
     whatsapp_enabled: bool = False
     # Exactly the public URL configured in the Twilio console (signatures cover it).

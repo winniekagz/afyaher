@@ -19,12 +19,12 @@ from app.schemas.educational import Topic
 from app.services.conversation.evidence import (
     EvidenceResult,
     EvidenceStatus,
-    MockEvidenceService,
 )
 from app.services.conversation.intents import Intent
-from app.services.conversation.router import ConversationRouter
+from app.services.conversation.router import CLARIFY_OPTIONS, ConversationRouter
 from app.services.conversation.state import ConversationStore, Step
 from app.services.question_safety import URGENT_GUIDANCE
+from tests.conversation_fakes import MockEvidenceService
 
 CID = "test-conversation-1"
 
@@ -368,3 +368,71 @@ def test_duplicate_window_is_bounded():
         assert store.claim(CID, str(i))
     assert not store.claim(CID, "50")
     assert store.claim(CID, "0")
+
+
+def test_client_held_topic_survives_lost_server_state():
+    router = make_router(evidence=MockEvidenceService())
+    request = ConversationRequest(
+        channel=Channel.WEB,
+        conversation_id=CID,
+        message_id="message-9001",
+        text="What is it?",
+        topic=Topic.PCOS,
+    )
+    reply = asyncio.run(router.handle(request))
+    assert reply.kind == ReplyKind.ANSWER
+    assert reply.topic == Topic.PCOS
+
+
+def test_server_topic_wins_over_a_stale_client_topic():
+    chat = Session(make_router())
+    chat.send("Ovarian cysts")
+    request = ConversationRequest(
+        channel=Channel.WEB,
+        conversation_id=CID,
+        message_id="message-9002",
+        text="What is it?",
+        topic=Topic.PCOS,
+    )
+    assert asyncio.run(chat.router.handle(request)).topic == Topic.OVARIAN_CYSTS
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Is it bad?", "I was just diagnosed with PCOS", "What now?", "Tell me everything"],
+)
+def test_open_questions_get_tap_to_answer_choices(text):
+    chat = Session(make_router())
+    chat.send("PCOS")
+    reply = chat.send(text)
+    assert reply.kind == ReplyKind.CLARIFICATION
+    assert reply.topic == Topic.PCOS
+    assert reply.quick_replies == CLARIFY_OPTIONS[Topic.PCOS]
+
+
+def test_feelings_are_acknowledged_and_short_messages_get_choices():
+    chat = Session(make_router())
+    chat.send("Ovarian cysts")
+    reply = chat.send("I'm scared")
+    assert reply.kind == ReplyKind.CLARIFICATION
+    assert reply.text.startswith("It's understandable")
+    assert reply.quick_replies == CLARIFY_OPTIONS[Topic.OVARIAN_CYSTS]
+
+
+def test_safety_screens_still_come_before_clarification():
+    chat = Session(make_router())
+    chat.send("PCOS")
+    assert chat.send("Sudden severe pelvic pain, what now?").kind == ReplyKind.URGENT
+    assert chat.send("Should I be worried?").kind == ReplyKind.OUT_OF_SCOPE
+
+
+def test_another_condition_is_not_clarified():
+    chat = Session(make_router())
+    chat.send("PCOS")
+    assert chat.send("Is malaria bad?").kind == ReplyKind.OUT_OF_SCOPE
+
+
+def test_clarify_choices_fit_every_channel():
+    for options in CLARIFY_OPTIONS.values():
+        assert len(options) <= 4
+        assert all(len(o) <= 40 for o in options)

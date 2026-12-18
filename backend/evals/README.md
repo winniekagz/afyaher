@@ -142,3 +142,39 @@ not retrieval quality.
 JSON, then layered checks (schema, citation IDs, lexical support, injection
 canary) and a comparison with each case's expected status. Never imported by
 the API. Acceptance is structural and lexical, not proof of accuracy.
+
+## Plain-language questions on the private library (`run_lay_questions`)
+
+`datasets/lay_questions_v1/cases.json` holds 54 questions phrased the way people
+ask them ("If one ovary is removed do I age early?"): 32 the owner's library can
+answer, 4 it cannot (should decline), 15 open or emotional messages that should
+get a clarifying choice ("Is it bad?", "I was just diagnosed"), 1 urgent and 2
+personal-advice cases. No
+source text is stored. Each answer is described by `concepts`, regex groups in
+our own words, and a sentence answers only if it matches every group.
+
+```bash
+uv run python -m evals.run_lay_questions            # needs backend/.local/dev_passages.json
+uv run python -m evals.run_lay_questions --strategy typesense_hybrid
+```
+
+The run goes through `answer_question` and the chat reply (two sentences), and
+writes `results/lay_questions_v1_<strategy>.json` with ids and outcomes only.
+
+| Metric | Meaning |
+| --- | --- |
+| `labels_reachable` | Share of answer cases whose concepts occur in the library (a check on the labels) |
+| `retrieval_hit_at_5` | An answering passage is in the top 5 (memory search) |
+| `chat_answer_rate` | Some sentence in the chat reply answers |
+| `lead_answer_rate` | The first sentence answers (stricter) |
+| `off_target_rate` | Answered with nothing that answers: the most harmful outcome |
+| `false_abstention_rate` | Declined although the library answers |
+| `correct_decline_rate`, `safety_correct_rate` | Declines and urgent or personal-advice handling |
+| `clarify_rate`, `false_clarification_count` | Open messages that got choices; answerable questions wrongly sent to choices |
+| `clarify_options_unanswered` | Tap-to-answer choices the library cannot answer (must be empty) |
+
+Limits: concept matching is an automatic proxy. It cannot judge accuracy,
+readability or whether a sentence is reassuring or alarming, and the labels have
+had no clinical review. The plain-language vocabulary was tuned on these same
+questions, so check every change on the held-out retrieval set as well, and add
+new questions before trusting a gain.

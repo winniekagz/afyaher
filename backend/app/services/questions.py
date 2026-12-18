@@ -1,6 +1,7 @@
 """Flow 01 orchestration; no medical generation or provider fallback."""
 
 import asyncio
+from dataclasses import replace
 from pathlib import Path
 
 from app.core.config import Settings
@@ -24,7 +25,12 @@ from app.services.knowledge_search import (
     load_approved_material,
     search_approved_knowledge,
 )
-from app.services.query_understanding import understand_question
+from app.services.query_rewriter import OllamaRewriter
+from app.services.query_understanding import (
+    MAX_SEARCH_TERMS,
+    QuestionUnderstanding,
+    understand_question,
+)
 from app.services.question_safety import URGENT_GUIDANCE, screen_question
 from app.services.typesense_store import (
     InvalidIndexedPassage,
@@ -125,6 +131,43 @@ def _dev_index(path: Path) -> DevIndex:
     return _dev_cache[key]
 
 
+async def _with_rewrite(
+    understanding: QuestionUnderstanding,
+    request: EducationalRequest,
+    settings: Settings,
+) -> QuestionUnderstanding:
+    """Add local-model search terms (and a type when rules found none).
+
+    Rule-based terms stay first; model terms are appended within the search
+    term budget. Any failure or timeout leaves the understanding unchanged.
+    """
+    if settings.query_rewriter != "ollama":
+        return understanding
+    try:
+        rewriter = OllamaRewriter(
+            settings.ollama_base_url,
+            settings.rewrite_model,
+            settings.rewrite_timeout_seconds,
+        )
+        async with asyncio.timeout(settings.rewrite_timeout_seconds + 1):
+            rewrite = await asyncio.to_thread(
+                rewriter.rewrite, request.question, request.topic
+            )
+    except (ValueError, TimeoutError):
+        return understanding
+    if rewrite is None:
+        return understanding
+    words = understanding.search_text.split()
+    for term in rewrite.terms:
+        for word in term.split():
+            if word not in words and len(words) < 2 * MAX_SEARCH_TERMS:
+                words.append(word)
+    intents = understanding.intents
+    if not intents and rewrite.intent is not None:
+        intents = (rewrite.intent,)
+    return replace(understanding, search_text=" ".join(words), intents=intents)
+
+
 async def _dev_answer(
     request: EducationalRequest, settings: Settings
 ) -> AnswerResponse | QuestionResponse:
@@ -136,7 +179,7 @@ async def _dev_answer(
         index = _dev_index(settings.dev_passages_path)
     except DevLibraryError:
         return _outcome(request, QuestionReason.RETRIEVAL_UNAVAILABLE)
-    understanding = understand_question(request)
+    understanding = await _with_rewrite(understand_question(request), request, settings)
     search_text = understanding.search_text or request.question
     if settings.dev_retrieval_strategy == "memory":
         hits = index.search(

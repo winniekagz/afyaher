@@ -23,3 +23,23 @@ title and licence. Synthetic fixtures retain their existing gate. The four
 CC BY-NC-ND records remain excluded pending permission assessment. Cleveland
 Clinic is excluded. The local library loader also filters these five records.
 The original files remain private. No collection was rebuilt or deployed.
+
+## Owner decision A-26 (17 December 2026): four no-derivatives articles
+
+The owner allowed four CC BY-NC-ND articles for private development search, so
+that ovarian cysts and fibroids can be answered locally:
+
+| Source id | Article |
+| --- | --- |
+| `pmc7938940-one-ovary-review` | [PMC7938940](https://pmc.ncbi.nlm.nih.gov/articles/PMC7938940/) |
+| `pmc9277653-fibroids-review` | [PMC9277653](https://pmc.ncbi.nlm.nih.gov/articles/PMC9277653/) |
+| `statpearls-ovarian-cyst` | [StatPearls NBK560541](https://www.ncbi.nlm.nih.gov/books/NBK560541/) |
+| `mension2024-fibroids-review` | [doi:10.1016/j.jeud.2024.100080](https://doi.org/10.1016/j.jeud.2024.100080) |
+
+Conditions: non-commercial private prototype only; exact quotes with credit and
+link; never reworded, summarised or translated (including by a language
+model). A sentence that would need editing is dropped instead. Each source needs
+both its record in `OWNER_ALLOWED_NC_ND` (`app/services/dev_retrieval.py`) and
+`search_index_permitted: true` in the local manifest. Whether excerpting is
+within the licence was not legally assessed; this is the owner's judgement.
+Cleveland Clinic (all rights reserved) remains excluded. No clinical approval.

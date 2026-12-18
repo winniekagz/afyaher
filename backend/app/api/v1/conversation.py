@@ -47,8 +47,8 @@ def _router(request: Request) -> ConversationRouter:
     response_model=ConversationReply,
     summary="Experimental channel-independent conversation turn (disabled)",
     description=(
-        "Disabled unless CONVERSATION_ENABLED is set. Answers come only from a "
-        "fictional mock evidence service. Message text is not stored or logged; "
+        "Disabled unless CONVERSATION_ENABLED is set. Evidence comes from the "
+        "shared engine behind /api/v1/questions. Message text is not stored or logged; "
         "temporary state holds only the selected topic and guided-flow step."
     ),
     responses={404: {"description": "Experiment disabled"}},

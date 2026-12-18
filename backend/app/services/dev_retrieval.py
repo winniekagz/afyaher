@@ -86,6 +86,34 @@ def terms_of(text: str) -> list[str]:
     return [stem(t) for t in tokenize(text)]
 
 
+# No-derivatives articles the owner allowed for private development search on
+# 17 Dec 2026 (A-26): exact quotes with credit, never reworded. Each needs both
+# this record and search_index_permitted in the manifest. All-rights-reserved
+# sources such as Cleveland Clinic are never allowed.
+OWNER_ALLOWED_NC_ND = {
+    "pmc7938940-one-ovary-review": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7938940/",
+    "pmc9277653-fibroids-review": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9277653/",
+    "statpearls-ovarian-cyst": "https://www.ncbi.nlm.nih.gov/books/NBK560541/",
+    "mension2024-fibroids-review": "https://doi.org/10.1016/j.jeud.2024.100080",
+}
+
+
+def is_no_derivatives(source: DevSource) -> bool:
+    return "nc-nd" in source.licence.casefold()
+
+
+def source_allowed(source: DevSource) -> bool:
+    if "clevelandclinic.org" in (source.url.host or "") or (
+        "cleveland clinic" in source.publisher.casefold()
+    ):
+        return False
+    if is_no_derivatives(source):
+        return source.search_index_permitted and (
+            OWNER_ALLOWED_NC_ND.get(source.id) == str(source.url)
+        )
+    return True
+
+
 class DevLibraryError(RuntimeError):
     """The local development library is missing or unreadable."""
 
@@ -135,13 +163,7 @@ class DevIndex:
                 f"Cannot load development library: {error}"
             ) from error
         # Keep rights-restricted local files out of both BM25 and Typesense.
-        sources = [
-            s
-            for s in sources
-            if "by-nc-nd" not in s.licence.casefold()
-            and "clevelandclinic.org" not in (s.url.host or "")
-            and "cleveland clinic" not in s.publisher.casefold()
-        ]
+        sources = [s for s in sources if source_allowed(s)]
         allowed = {s.id for s in sources}
         return cls([p for p in passages if p.source_id in allowed], sources)
 

@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from app.api.v1.conversation import whatsapp_webhook
 from app.core.config import Settings
 from app.core.question_limits import QuestionLimits
-from app.services.conversation.evidence import MockEvidenceService
+from app.services.conversation.evidence import AfyaHerEvidenceService
 from app.services.conversation.factory import build_conversation_router
 from app.services.conversation.twilio import conversation_key
 
@@ -47,8 +47,13 @@ def sandbox_app(settings: Settings, phone: str) -> FastAPI:
     app.state.allowed_sender = conversation_key(secret, "whatsapp:" + phone)
     app.state.settings = settings
     app.state.conversation = build_conversation_router(settings)
-    if not isinstance(app.state.conversation.evidence, MockEvidenceService):
-        raise ValueError("Sandbox requires fictional evidence")
+    # No fiction and no unreviewed text: the shared engine with development
+    # answers off can only answer from approved evidence, or abstain.
+    if (
+        not isinstance(app.state.conversation.evidence, AfyaHerEvidenceService)
+        or settings.dev_evidence_enabled
+    ):
+        raise ValueError("Sandbox requires the shared engine without dev evidence")
     app.add_middleware(QuestionLimits)
     app.add_api_route(PATH, whatsapp_webhook, methods=["POST"])
     return app

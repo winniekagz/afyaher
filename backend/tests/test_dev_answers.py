@@ -12,6 +12,7 @@ from app.services.dev_answers import (
     _definition_pattern,
     compose_dev_answer,
     question_concepts,
+    rejection,
     sentences,
     usable,
 )
@@ -267,3 +268,38 @@ def test_clinician_instructions_rank_below_information():
 
 def test_audience_only_breaks_ties():
     assert max(abs(w) for w in AUDIENCE_WEIGHT.values()) < 1.0
+
+
+@pytest.mark.parametrize(
+    ("sentence", "reason"),
+    [
+        (
+            "Fetal lantern cysts are caused by harbour stimulation.",
+            "not_adult_audience",
+        ),
+        ("Patients with lantern cysts should have proper follow-up.", "directive"),
+        (
+            "Several studies have revealed lantern genes in the harbour.",
+            "research_commentary",
+        ),
+        (
+            "Lantern folliculogenesis and harbourpathophysiology are linked.",
+            "technical",
+        ),
+    ],
+)
+def test_plain_language_filters(sentence, reason):
+    assert rejection(sentence) == reason
+
+
+def test_plain_sentence_is_kept():
+    assert (
+        rejection("Most lantern cysts are harmless and go away on their own.") is None
+    )
+
+
+def test_a_ranking_is_not_a_definition():
+    pattern = _definition_pattern(Topic.OVARIAN_CYSTS)
+    assert not pattern.search("simple cysts are the most likely to occur.")
+    assert not pattern.search("ovarian cysts are the fifth most common finding.")
+    assert pattern.search("ovarian cysts are fluid-filled sacs within the ovary.")

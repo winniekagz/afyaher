@@ -34,6 +34,7 @@ from app.services.query_understanding import (
     TOPIC_SEARCH_TERMS,
     Intent,
     QuestionUnderstanding,
+    lay_terms,
     normalise,
 )
 from app.services.retrieval import tokenize
@@ -117,9 +118,62 @@ DEMONSTRATIVE_NOUN = re.compile(
 # Commentary about the article itself, not about the condition.
 META = re.compile(
     r"\b(?:this|the present|our|the current) (?:review|article|study|paper)\b"
-    r"|\bwe\b|\bare summari[sz]ed\b|\bin this (?:review|article)\b",
+    r"|\bwe\b|\bare summari[sz]ed\b|\bin this (?:review|article)\b"
+    r"|\bwere (?:included|summari[sz]ed|reviewed|analy[sz]ed)\b",
     re.IGNORECASE,
 )
+# Balance for risk and "what happens after" questions (17 Dec 2026). Picking the
+# best-matching quotes once returned only a review's reassuring summary while its
+# body reported earlier menopause. An effect sentence now leads; reassurance
+# follows. Still quotes only.
+EFFECT = re.compile(
+    r"\b(?:earlier|increas\w*|higher|reduc\w*|decreas\w*|lower|worse|declin\w*"
+    r"|diminish\w*|loss)\b",
+    re.IGNORECASE,
+)
+REASSURANCE = re.compile(
+    r"\b(?:reassur\w*|similar|no\s+(?:significant\s+)?(?:difference|increase|effect)"
+    r"|not\s+(?:affect\w*|increase\w*|reduce\w*)|unaffected|comparable"
+    r"|maintains?\s+sufficient)\b",
+    re.IGNORECASE,
+)
+
+
+# Sentences only about pregnancy ("by 14 to 16 weeks of gestation") answer a
+# different question unless pregnancy was asked about.
+PREGNANCY = re.compile(
+    r"\b(?:pregnan\w*|gestation\w*|trimester\w*|antenatal|obstetric\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def _states_effect(trace: "SentenceTrace") -> bool:
+    return bool(EFFECT.search(trace.display)) and not REASSURANCE.search(trace.display)
+
+
+ORGAN = re.compile(r"ovar(?:y|ies|ian)|uterus|womb")
+# Plain-language filters (17 Dec 2026). They choose sentences, never edit them,
+# so no-derivatives sources stay exact quotes.
+# AfyaHer is for adults; sentences about fetuses, babies or children are left out.
+NOT_ADULT = re.compile(
+    r"\b(?:fetal|foetal|fetus(?:es)?|foetus(?:es)?|infants?|neonat\w*|newborns?"
+    r"|children|paediatric|pediatric|adolescents?)\b",
+    re.IGNORECASE,
+)
+# Instructions to someone ("should", "must"): read as personal or clinical advice.
+DIRECTIVE = re.compile(r"\b(?:should|must|mandatory|ought to)\b", re.IGNORECASE)
+# Statements about the research rather than about the condition.
+RESEARCH = re.compile(
+    r"\b(?:studies|trials?|research(?:ers)?)\s+(?:have|has|show\w*|reveal\w*"
+    r"|suggest\w*|found|report\w*|indicate\w*)\b|\black of evidence\b"
+    r"|\b(?:in vitro|in vivo|animal models?|mice|rats|microbiota)\b",
+    re.IGNORECASE,
+)
+# Two or more very long words usually means specialist jargon.
+LONG_WORD = re.compile(r"\b[A-Za-z-]{14,}\b")
+MAX_LONG_WORDS = 1
+
+
 # Sentence shapes that typically answer each kind of question.
 ANSWER_SHAPES: dict[Intent, re.Pattern[str]] = {
     Intent.CAUSES: re.compile(
@@ -154,7 +208,12 @@ RELATED = {
     "heavy": ("excessive",),
     "common": ("prevalence", "prevalent", "frequent"),
 }
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(])")
+# Never split after an abbreviation: "(49.6 vs. 50.7 years)" is one claim.
+_SENTENCE_END = re.compile(
+    r"(?<=[.!?])(?<!\bvs\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bal\.)(?<!\bFig\.)"
+    r"(?<!\bcf\.)(?<!\bDr\.)(?<!\bca\.)(?<!\bapprox\.)(?<!\bno\.)"
+    r"\s+(?=[A-Z0-9\"“(])"
+)
 
 UNCERTAINTIES = (
     "These sentences are quoted from published sources that have not been "
@@ -220,6 +279,19 @@ def rejection(sentence: str) -> str | None:
         return "dangling_connective"
     if META.search(sentence):
         return "meta_commentary"
+    # A fragment ("... (49.6 vs.") would show part of a claim.
+    if sentence.count("(") != sentence.count(")") or sentence.count(
+        "["
+    ) != sentence.count("]"):
+        return "fragment"
+    if NOT_ADULT.search(sentence):
+        return "not_adult_audience"
+    if DIRECTIVE.search(sentence):
+        return "directive"
+    if RESEARCH.search(sentence):
+        return "research_commentary"
+    if len(LONG_WORD.findall(sentence)) > MAX_LONG_WORDS:
+        return "technical"
     return None
 
 
@@ -239,7 +311,8 @@ def usable(sentence: str) -> bool:
 # "X is more likely ...", "X is considered ...", "X is unknown": statements
 # about the condition that do not say what it is.
 NOT_DEFINING = (
-    r"(?:more|less|most|likely|unlikely|not|also|often|usually|frequently"
+    # "are the most likely to ...", "is the fifth most common ...": a ranking.
+    r"(?:the\s+(?:\w+\s+)?(?:most|least)\b|more|less|most|likely|unlikely|not|also|often|usually|frequently"
     r"|typically|rarely|sometimes|common(?:ly)?|uncommon|rare|unknown|thought"
     r"|believed|due|present|responsible|able|unable|seen|found|known|estimated"
     r"|reported|observed|suspected|considered|associated|linked|related|caused"
@@ -272,6 +345,7 @@ def question_concepts(
     """
     topic_stems = {stem(w) for w in TOPIC_SEARCH_TERMS[topic]}
     concepts: dict[str, frozenset[str]] = {}
+    lay = lay_terms(normalise(question))
     for word in tokenize(normalise(question)):
         if (
             word in QUESTION_WORDS
@@ -279,9 +353,15 @@ def question_concepts(
             or len(word) <= 2
             or TOPIC_PATTERNS[topic].fullmatch(word)
             or stem(word) in topic_stems
+            # Everyday words for the condition itself ("twisted" for torsion)
+            # name the topic; they are not part of what is being asked.
+            or topic_stems & {stem(t) for t in lay.get(word, ())}
+            # The organ alone ("ovary") is context, unless part of an everyday
+            # phrase such as "one ovary".
+            or (ORGAN.fullmatch(word) and word not in lay)
         ):
             continue
-        related = {stem(w) for w in RELATED.get(word, ())}
+        related = {stem(w) for w in (*RELATED.get(word, ()), *lay.get(word, ()))}
         for intent in intents:
             vocabulary = {stem(w) for w in INTENT_RULES[intent][1]}
             if stem(word) in vocabulary:
@@ -403,7 +483,11 @@ def trace_sentences(
 
 
 def _select(
-    traces: list[SentenceTrace], concept_count: int, multi_part: bool
+    traces: list[SentenceTrace],
+    concept_count: int,
+    multi_part: bool,
+    risk: bool = False,
+    pregnancy_asked: bool = True,
 ) -> list[SentenceTrace]:
     ranked = sorted(
         (t for t in traces if t.rejected is None), key=lambda t: (-t.score, t.rank)
@@ -433,6 +517,10 @@ def _select(
             chosen[chosen.index(merged)] = candidate
         else:
             chosen.append(candidate)
+    if not pregnancy_asked:
+        general = [c for c in chosen if not PREGNANCY.search(c.display)]
+        if general:
+            chosen = general
     # Ordering. A definition answers "what is" first. A hypothetical or a
     # subset ("If ...", "Rarely, ...") stays in the answer but never leads.
     for prefer in (lambda c: c.definition, lambda c: not c.conditional):
@@ -441,6 +529,49 @@ def _select(
             if lead is not None:
                 chosen.remove(lead)
                 chosen.insert(0, lead)
+    # Balance: an effect sentence leads a risk answer that is otherwise only
+    # reassurance, but never one that answers less of the question.
+    if risk and chosen and not any(_states_effect(c) for c in chosen[:2]):
+        floor = max(
+            len(chosen[0].concepts),
+            MIN_CONCEPT_SHARE * concept_count if concept_count >= 2 else 0,
+        )
+        later = next(
+            (c for c in chosen[2:] if _states_effect(c) and len(c.concepts) >= floor),
+            None,
+        )
+        effect = later or next(
+            (
+                t
+                for t in ranked
+                if t.score >= MIN_SCORE
+                and _states_effect(t)
+                and len(t.concepts) >= floor
+                and not any(
+                    t.display in c.display
+                    or c.display in t.display
+                    or _overlap(t.stems, c.stems) > DUPLICATE_OVERLAP
+                    for c in chosen
+                )
+            ),
+            None,
+        )
+        if effect is not None:
+            if effect in chosen:
+                chosen.remove(effect)
+            chosen = [effect, *chosen][:MAX_POINTS]
+    elif risk and chosen and REASSURANCE.search(chosen[0].display):
+        lead = next(
+            (
+                c
+                for c in chosen[:2]
+                if _states_effect(c) and len(c.concepts) >= len(chosen[0].concepts)
+            ),
+            None,
+        )
+        if lead is not None:
+            chosen.remove(lead)
+            chosen.insert(0, lead)
     # Abstain when the answer misses most of what was asked: the first sentence
     # must address it, or for a two-part question the answer as a whole.
     if chosen and concept_count >= 2:
@@ -467,6 +598,9 @@ def compose_dev_answer(
         traces,
         len(question_concepts(question, topic, understanding.intents)),
         multi_part=sum(i is not Intent.DEFINITION for i in understanding.intents) > 1,
+        risk=Intent.COMPLICATIONS in understanding.intents,
+        pregnancy_asked=bool(PREGNANCY.search(question))
+        or Intent.FERTILITY in understanding.intents,
     )
     if not chosen:
         return None

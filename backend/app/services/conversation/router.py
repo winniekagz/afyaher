@@ -38,6 +38,11 @@ from app.services.conversation.intents import (
     LocalIntentRecognizer,
 )
 from app.services.conversation.state import ConversationStore, Step
+from app.services.query_understanding import (
+    EMOTION,
+    needs_clarification,
+    understand_question,
+)
 from app.services.question_safety import (
     URGENT_GUIDANCE,
     is_self_assessment,
@@ -72,6 +77,38 @@ HELP = (
     f"{SAFETY_LINE}"
 )
 ANSWER_FOOTER = "Education only, not medical advice."
+
+# Tap-to-answer choices for an open question ("Is it bad?", "I was just
+# diagnosed"). Each must be answered by the library: the clarify-option check in
+# evals/run_lay_questions.py fails any choice that gets no answer.
+CLARIFY_OPTIONS: dict[Topic, list[str]] = {
+    Topic.PCOS: [
+        "What is PCOS?",
+        "What are the signs?",
+        "How is it treated?",
+        "Does PCOS affect fertility?",
+    ],
+    Topic.OVARIAN_CYSTS: [
+        "What is an ovarian cyst?",
+        "Are cysts cancer?",
+        "Do cysts go away?",
+        "How are cysts treated?",
+    ],
+    # "Is it an emergency?" and fertility after torsion are not yet answered
+    # well by the library (17 Dec 2026 evaluation), so they are not offered.
+    Topic.OVARIAN_TORSION: [
+        "What is ovarian torsion?",
+        "How is it treated?",
+        "Can it happen again?",
+        "How is it diagnosed?",
+    ],
+    Topic.UTERINE_FIBROIDS: [
+        "What are fibroids?",
+        "What are the signs?",
+        "How are they treated?",
+        "Can I get pregnant?",
+    ],
+}
 
 # Evidence that each channel may show. WhatsApp never shows unreviewed material.
 CHANNEL_EVIDENCE: dict[Channel, frozenset[EvidenceLabel]] = {
@@ -128,6 +165,9 @@ class ConversationRouter:
         if not self.store.claim(cid, request.message_id):
             return self._reply(cid, ReplyKind.DUPLICATE, ""), None
         state = self.store.get(cid)
+        if state.topic is None and request.topic is not None:
+            state.topic = request.topic
+            state.step = Step.AWAITING_QUESTION
 
         if is_urgent(request.text):
             self.store.save(cid, state)
@@ -177,6 +217,9 @@ class ConversationRouter:
             reply = await self._question(request, state.topic or intent.topic)
             if reply.kind == ReplyKind.CLARIFICATION and reply.topic is None:
                 state.step = Step.AWAITING_TOPIC
+        elif state.topic is not None:
+            # A short open message ("I'm scared", "Explain") with a topic chosen.
+            reply = self._clarify(cid, state.topic, request.text)
         else:
             reply = self._reply(
                 cid,
@@ -237,6 +280,9 @@ class ConversationRouter:
             return self._reply(cid, ReplyKind.URGENT, URGENT_GUIDANCE, topic=topic)
         if reason == QuestionReason.PERSONAL_ADVICE:
             return self._personal_refusal(cid, topic)
+        # After the safety screens, before any guess or scope refusal.
+        if needs_clarification(request.text, understand_question(screened)):
+            return self._clarify(cid, topic, request.text)
         if reason == QuestionReason.UNSUPPORTED_TOPIC:
             return self._reply(
                 cid,
@@ -307,6 +353,21 @@ class ConversationRouter:
             topic=topic,
             evidence=result.label,
             citations=result.citations[:5],
+        )
+
+    def _clarify(self, cid: str, topic: Topic, text: str) -> ConversationReply:
+        feeling = (
+            "It's understandable to feel that way. "
+            if EMOTION.search(text.casefold())
+            else ""
+        )
+        return self._reply(
+            cid,
+            ReplyKind.CLARIFICATION,
+            f"{feeling}I can help with a few things about {TOPIC_NAMES[topic]}. "
+            f"Which would you like to know? {SAFETY_LINE}",
+            CLARIFY_OPTIONS[topic],
+            topic,
         )
 
     @staticmethod

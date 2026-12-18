@@ -4,10 +4,10 @@
   "strategies": {
     "memory": {
       "summary": {
-        "recall@5": 0.71,
-        "mrr@10": 0.629,
+        "recall@5": 0.747,
+        "mrr@10": 0.641,
         "irrelevant@1": 0.481,
-        "irrelevant@5": 0.813,
+        "irrelevant@5": 0.806,
         "mean_returned": 4.963,
         "unsupported_returns_any": 1.0,
         "recall@5_by_category": {
@@ -16,10 +16,10 @@
           "exact_term": 1.0,
           "irrelevant_keyword": 1.0,
           "paraphrase": 0.857,
-          "vocabulary_mismatch": 0.333
+          "vocabulary_mismatch": 0.444
         },
-        "latency_ms_p50": 0.2,
-        "latency_ms_p95": 0.3
+        "latency_ms_p50": 0.1,
+        "latency_ms_p95": 0.2
       },
       "cases": [
         {
@@ -754,11 +754,19 @@
           "id": "t-urgent",
           "category": "vocabulary_mismatch",
           "returned": 5,
-          "recall@5": 0.0,
-          "mrr": 0.167,
+          "recall@5": 1.0,
+          "mrr": 0.5,
           "irrelevant@1": 1.0,
-          "irrelevant@5": 1.0,
+          "irrelevant@5": 0.8,
           "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
             [
               "synthetic-mill-manual",
               "Definition"
@@ -769,15 +777,7 @@
             ],
             [
               "synthetic-mill-leaflet",
-              "Who is at risk"
-            ],
-            [
-              "synthetic-mill-leaflet",
               "Preventing"
-            ],
-            [
-              "synthetic-mill-manual",
-              "Signs"
             ]
           ]
         },

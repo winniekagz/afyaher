@@ -30,7 +30,7 @@ Pending live verification or further approval:
 | `app/services/conversation/router.py` | The one place where decisions are made |
 | `app/services/conversation/intents.py` | `LocalIntentRecognizer` (default) and `DialogflowRecognizer` |
 | `app/services/conversation/state.py` | In-memory, expiring, capped state; holds no message text |
-| `app/services/conversation/evidence.py` | `EvidenceService` protocol and `MockEvidenceService` (fiction) |
+| `app/services/conversation/evidence.py` | `EvidenceService` protocol and `AfyaHerEvidenceService` (the shared engine). The fictional `MockEvidenceService` lives in `backend/tests/conversation_fakes.py`, for tests only |
 | `app/services/conversation/twilio.py` | Signature check, form parsing, sender hashing, TwiML |
 | `app/api/v1/conversation.py` | Thin adapters: `POST /api/v1/conversation` (JSON) and `POST /api/v1/channels/whatsapp/webhook` |
 
@@ -205,6 +205,10 @@ streamed (ADR-07).
 
 ## Replacing the mock with the AfyaHer evidence engine (milestone 9)
 
+**Done 17 December 2026.** The running app and the WhatsApp sandbox always use
+`AfyaHerEvidenceService`; the mock is a test double only. See
+`docs/delivery/PROGRESS.md`. The plan below is kept for reference.
+
 The router depends only on `EvidenceService.answer(topic, question)`. The
 replacement is an adapter, not a second knowledge base:
 
@@ -282,7 +286,9 @@ Do not capture or share credentials, traffic dumps or screenshots.
    `/api/v1/channels/whatsapp/webhook`. No query, fragment or trailing slash.
 3. From `backend/` run `.venv/bin/python -m scripts.whatsapp_sandbox`.
    Running this command explicitly enables WhatsApp for this listener only.
-   Restart after any change to the URL.
+   It forces local intents, the shared evidence engine and disabled development
+   answers regardless of the main app's settings. With no approved evidence it
+   replies that it lacks checked information: no fiction, no unreviewed text. Restart after any change to the URL.
    Enter the joined number at the hidden prompt with + and country code.
    Only its keyed HMAC is kept for the sender check. This listener binds to
    `127.0.0.1:8011` with one POST route. Access logging, proxies' forwarded

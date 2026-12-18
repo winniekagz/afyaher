@@ -21,6 +21,7 @@ from app.services.conversation.twilio import (
     twiml,
     valid_signature,
 )
+from tests.conversation_fakes import MockEvidenceService
 
 URL = "https://sandbox-tunnel.example.test/api/v1/channels/whatsapp/webhook"
 TOKEN = "fixture-auth-token"
@@ -119,6 +120,8 @@ def test_misconfigured_webhook_returns_503():
 
 
 def test_guided_conversation_over_webhook(client):
+    # A test double checks reply formatting; the running app never uses it.
+    client.app.state.conversation.evidence = MockEvidenceService()
     greeting = post(client, form("Hello"))
     assert greeting.status_code == 200
     assert greeting.headers["content-type"].startswith("application/xml")
@@ -134,6 +137,14 @@ def test_guided_conversation_over_webhook(client):
     # A different synthetic sender has an independent conversation.
     other = message(post(client, form("What is it?", sender="whatsapp:+254700000002")))
     assert "Which topic" in other
+
+
+def test_real_engine_without_approved_evidence_abstains(client):
+    post(client, form("Hello"))
+    post(client, form("1"))
+    answer = message(post(client, form("What is it?")))
+    assert "enough checked information" in answer
+    assert "FICTIONAL" not in answer
 
 
 @pytest.mark.parametrize(
@@ -345,7 +356,7 @@ def test_sender_key_is_keyed_sha256():
     assert conversation_key("fixture", SENDER) == "wa_" + digest[:40]
 
 
-def test_isolated_sandbox_refuses_non_mock_engine(monkeypatch):
+def test_isolated_sandbox_refuses_any_other_engine(monkeypatch):
     from types import SimpleNamespace
 
     from scripts import whatsapp_sandbox
@@ -355,7 +366,7 @@ def test_isolated_sandbox_refuses_non_mock_engine(monkeypatch):
         "build_conversation_router",
         lambda settings: SimpleNamespace(evidence=object()),
     )
-    with pytest.raises(ValueError, match="fictional evidence"):
+    with pytest.raises(ValueError, match="shared engine"):
         whatsapp_sandbox.sandbox_app(
             settings(conversation_id_secret="x" * 32), SENDER[9:]
         )
@@ -384,7 +395,7 @@ def test_launcher_opts_in_only_for_isolated_safe_process(monkeypatch):
     assert config.whatsapp_enabled and not config.conversation_enabled
     assert config.intent_recognizer == "local" and not config.dev_evidence_enabled
     assert isinstance(
-        sandbox.state.conversation.evidence, whatsapp_sandbox.MockEvidenceService
+        sandbox.state.conversation.evidence, whatsapp_sandbox.AfyaHerEvidenceService
     )
     assert not Settings(_env_file=None).whatsapp_enabled
     monkeypatch.setattr(whatsapp_sandbox, "getpass", lambda prompt: "invalid")
