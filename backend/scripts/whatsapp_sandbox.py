@@ -18,6 +18,10 @@ from app.services.conversation.twilio import conversation_key
 PATH = "/api/v1/channels/whatsapp/webhook"
 
 
+class InvalidPhone(ValueError):
+    """The hidden prompt needs an international number."""
+
+
 def sandbox_app(settings: Settings, phone: str) -> FastAPI:
     url = urlsplit(settings.twilio_webhook_url)
     secret = settings.conversation_id_secret.get_secret_value()
@@ -36,7 +40,7 @@ def sandbox_app(settings: Settings, phone: str) -> FastAPI:
     ):
         raise ValueError("Check the Stage 1 sandbox settings")
     if not re.fullmatch(r"\+[1-9][0-9]{7,14}", phone):
-        raise ValueError("Enter your own number in international format")
+        raise InvalidPhone
     app = FastAPI(
         openapi_url=None, docs_url=None, redoc_url=None, redirect_slashes=False
     )
@@ -54,9 +58,21 @@ def main() -> None:
     if not sys.stdin.isatty():
         raise SystemExit("Run from a private interactive terminal")
     try:
-        app = sandbox_app(Settings(), getpass("Own WhatsApp number (+countrycode…): "))
+        # Explicit launcher opt-in applies to this one process only.
+        settings = Settings(
+            whatsapp_enabled=True,
+            conversation_enabled=False,
+            intent_recognizer="local",
+            dev_evidence_enabled=False,
+        )
     except ValueError:
-        raise SystemExit("Check Sandbox settings and international number") from None
+        raise SystemExit("Check backend settings") from None
+    try:
+        app = sandbox_app(settings, getpass("Own WhatsApp number (+countrycode…): "))
+    except InvalidPhone:
+        raise SystemExit("Use + and country code, digits only, no spaces") from None
+    except ValueError:
+        raise SystemExit("Check Sandbox URL and credentials") from None
     uvicorn.run(
         app,
         host="127.0.0.1",

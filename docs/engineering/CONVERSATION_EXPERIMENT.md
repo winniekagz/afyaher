@@ -274,13 +274,15 @@ Do not capture or share credentials, traffic dumps or screenshots.
 
 1. Sign in and confirm the Sandbox terms. Send the prefilled join message
    from the owner's WhatsApp and wait for Twilio's confirmation.
-2. In the ignored `backend/.env`, set `WHATSAPP_ENABLED=true`,
+2. In the ignored `backend/.env`, keep `WHATSAPP_ENABLED=false`,
    `CONVERSATION_ENABLED=false`, `INTENT_RECOGNIZER=local` and
    `DEV_EVIDENCE_ENABLED=false`. Use the correct account's `TWILIO_AUTH_TOKEN`
    and a separate high-entropy `CONVERSATION_ID_SECRET` of at least 32 characters.
    Set `TWILIO_WEBHOOK_URL` to the assigned HTTPS origin followed by
    `/api/v1/channels/whatsapp/webhook`. No query, fragment or trailing slash.
 3. From `backend/` run `.venv/bin/python -m scripts.whatsapp_sandbox`.
+   Running this command explicitly enables WhatsApp for this listener only.
+   Restart after any change to the URL.
    Enter the joined number at the hidden prompt with + and country code.
    Only its keyed HMAC is kept for the sender check. This listener binds to
    `127.0.0.1:8011` with one POST route. Access logging, proxies' forwarded
@@ -347,6 +349,16 @@ A subsequent workspace run with the isolated listener's explicit mock-only
 guard and concurrent evidence-engine edits passed 906 tests with the same
 expected failure and warning. Ruff lint and formatting passed across 103 files.
 The isolated listener rejects a non-mock engine before binding a port.
+
+## Listener retry — 17 December 2026
+
+A new free ngrok domain invalidated the previous signing URL. The running
+listener returned 403 for a local test signed for the new address. A restart
+using the short command initially failed because WhatsApp was disabled in the
+main settings. The launcher now opts in for its own process. After restart a
+signed synthetic non-owner POST returned 200 with empty TwiML in 34.51 ms.
+The tunnel session ended before an owner reply could be confirmed.
+No end-to-end success inferred. No credentials or sender values recorded.
 
 ## Stage 2 — separate local ES verification
 

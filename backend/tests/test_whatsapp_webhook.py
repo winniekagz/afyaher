@@ -359,3 +359,35 @@ def test_isolated_sandbox_refuses_non_mock_engine(monkeypatch):
         whatsapp_sandbox.sandbox_app(
             settings(conversation_id_secret="x" * 32), SENDER[9:]
         )
+
+
+def test_launcher_opts_in_only_for_isolated_safe_process(monkeypatch):
+    from unittest.mock import Mock
+
+    from scripts import whatsapp_sandbox
+
+    monkeypatch.setenv("WHATSAPP_ENABLED", "false")
+    monkeypatch.setenv("CONVERSATION_ENABLED", "true")
+    monkeypatch.setenv("CONVERSATION_EVIDENCE", "afyaher")
+    monkeypatch.setenv("DEV_EVIDENCE_ENABLED", "true")
+    monkeypatch.setenv("INTENT_RECOGNIZER", "dialogflow")
+    monkeypatch.setenv("TWILIO_WEBHOOK_URL", URL)
+    monkeypatch.setenv("TWILIO_AUTH_TOKEN", TOKEN)
+    monkeypatch.setenv("CONVERSATION_ID_SECRET", "x" * 32)
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True)
+    monkeypatch.setattr(whatsapp_sandbox, "getpass", lambda prompt: SENDER[9:])
+    run = Mock()
+    monkeypatch.setattr(whatsapp_sandbox.uvicorn, "run", run)
+    whatsapp_sandbox.main()
+    sandbox = run.call_args.args[0]
+    config = sandbox.state.settings
+    assert config.whatsapp_enabled and not config.conversation_enabled
+    assert config.intent_recognizer == "local" and not config.dev_evidence_enabled
+    assert isinstance(
+        sandbox.state.conversation.evidence, whatsapp_sandbox.MockEvidenceService
+    )
+    assert not Settings(_env_file=None).whatsapp_enabled
+    monkeypatch.setattr(whatsapp_sandbox, "getpass", lambda prompt: "invalid")
+    with pytest.raises(SystemExit, match="country code"):
+        whatsapp_sandbox.main()
+    run.assert_called_once()
