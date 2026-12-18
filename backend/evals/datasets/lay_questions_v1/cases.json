@@ -1,0 +1,450 @@
+{
+ "note": "Plain-language questions for the owner's private development library (backend/.local). No source text is stored here: 'concepts' are case-insensitive regex groups written in our own words, and a sentence answers the question only if it matches every group. 'expect' is answer, decline (the library does not answer it), clarify (too open: offer choices), urgent or refuse (personal advice). Labels are engineering judgements, not clinical review.",
+ "cases": [
+  {
+   "id": "pcos-what",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "What is PCOS in simple words?",
+   "concepts": [
+    "\\b(?:PCOS|polycystic ovary syndrome)\\b\\)?\\s+(?:is|are)\\b",
+    "disorder|condition|syndrome|endocrin|hormon"
+   ]
+  },
+  {
+   "id": "pcos-common",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "How many women have PCOS?",
+   "concepts": [
+    "PCOS|polycystic",
+    "\\d+\\s?(?:%|percent)|prevalen",
+    "women|females|reproductive age"
+   ]
+  },
+  {
+   "id": "pcos-cause",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "Why do women get PCOS?",
+   "concepts": [
+    "cause|etiolog|aetiolog|origin|unknown|genetic|environment",
+    "PCOS|polycystic"
+   ]
+  },
+  {
+   "id": "pcos-signs",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "What signs tell you someone has PCOS?",
+   "concepts": [
+    "symptom|sign|manifest|present|characteri|hallmark|feature",
+    "irregular|anovulat|hirsut|acne|excess(?:ive)? hair|menstrua|oligo|amenorr|alopecia"
+   ]
+  },
+  {
+   "id": "pcos-periods",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "Why are periods irregular with PCOS?",
+   "concepts": [
+    "irregular|oligo|anovulat|cycle|menstrua",
+    "ovulat|follic|androgen|\\bLH\\b|insulin|hormon"
+   ]
+  },
+  {
+   "id": "pcos-pregnant",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "Can a woman with PCOS get pregnant?",
+   "concepts": [
+    "infertil|fertility|pregnan|conceiv",
+    "PCOS|polycystic|ovulation induc"
+   ]
+  },
+  {
+   "id": "pcos-weight",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "Does losing weight help PCOS?",
+   "concepts": [
+    "weight (?:loss|reduction)|lose weight|losing weight",
+    "improv|restor|reduc|benefi|help|effective"
+   ]
+  },
+  {
+   "id": "pcos-food",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "What kind of food is good for PCOS?",
+   "concepts": [
+    "diet|food|nutrition|carbohydrate|glycemic|glycaemic",
+    "improv|benefi|recommend|reduc|help|effective"
+   ]
+  },
+  {
+   "id": "pcos-medicine",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "Which medicines are used for PCOS?",
+   "concepts": [
+    "metformin|contracepti|clomiphene|letrozole|insulin.sensiti|anti-?androgen|spironolactone"
+   ]
+  },
+  {
+   "id": "pcos-diabetes",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "Does PCOS lead to diabetes?",
+   "concepts": [
+    "diabet",
+    "risk|associat|increas|develop|link"
+   ]
+  },
+  {
+   "id": "pcos-family",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "Does PCOS run in families?",
+   "concepts": [
+    "genetic|famil|heritab|inherit|first-degree|relatives"
+   ]
+  },
+  {
+   "id": "pcos-hair",
+   "topic": "pcos",
+   "expect": "answer",
+   "question": "Why does PCOS cause extra hair on the face?",
+   "concepts": [
+    "hirsut|hair",
+    "androgen|testosterone|PCOS"
+   ]
+  },
+  {
+   "id": "cyst-what",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "What is a cyst on the ovary?",
+   "concepts": [
+    "fluid.filled|sac|fluid-containing|collection of fluid",
+    "ovar"
+   ]
+  },
+  {
+   "id": "cyst-cancer",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "Is an ovarian cyst cancer?",
+   "concepts": [
+    "benign|malignan|cancer",
+    "most|usually|majority|rare|risk|likely|uncommon|low"
+   ]
+  },
+  {
+   "id": "cyst-go-away",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "Do ovarian cysts go away on their own?",
+   "concepts": [
+    "resol|regress|disappear|spontaneous|go away|on their own"
+   ]
+  },
+  {
+   "id": "cyst-cause",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "Why do cysts grow on the ovaries?",
+   "concepts": [
+    "ovulat|follic|corpus lute|functional|hormon",
+    "form|develop|result|cause|occur|aris"
+   ]
+  },
+  {
+   "id": "cyst-symptoms",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "How do you know if you have an ovarian cyst?",
+   "concepts": [
+    "pain|bloat|asymptomatic|pressure|symptom|incidental"
+   ]
+  },
+  {
+   "id": "cyst-treat",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "How are ovarian cysts treated?",
+   "concepts": [
+    "surg|laparoscop|cystectomy|observ|expectant|monitor|conservative",
+    "cyst|mass|adnexal",
+    "manag|treat|indicat|recommend|can be|should"
+   ]
+  },
+  {
+   "id": "cyst-scan",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "What test shows an ovarian cyst?",
+   "concepts": [
+    "ultraso|sonograph|imaging|scan|MRI"
+   ]
+  },
+  {
+   "id": "cyst-burst",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "Can an ovarian cyst burst?",
+   "concepts": [
+    "ruptur|burst"
+   ]
+  },
+  {
+   "id": "cyst-common",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "Are ovarian cysts common?",
+   "concepts": [
+    "common|prevalen|\\d+\\s?%|frequen",
+    "cyst"
+   ]
+  },
+  {
+   "id": "one-ovary-age",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "If one ovary is removed do I age early?",
+   "concepts": [
+    "menopaus",
+    "earlier|one year|1\\.8 years|younger age at|reduces the age"
+   ]
+  },
+  {
+   "id": "one-ovary-pregnant",
+   "topic": "ovarian-cysts",
+   "expect": "answer",
+   "question": "Can I still get pregnant with only one ovary?",
+   "concepts": [
+    "pregnan|fertil|conceiv|reproductive potential",
+    "similar|same|comparable|reassur|not (?:significantly )?(?:reduced|affected|impaired)"
+   ]
+  },
+  {
+   "id": "torsion-what",
+   "topic": "ovarian-torsion",
+   "expect": "answer",
+   "question": "What does it mean when an ovary twists?",
+   "concepts": [
+    "twist|rotat|torsion",
+    "blood (?:flow|supply)|ligament|pedicle|vascular"
+   ]
+  },
+  {
+   "id": "torsion-emergency",
+   "topic": "ovarian-torsion",
+   "expect": "answer",
+   "question": "Is a twisted ovary an emergency?",
+   "concepts": [
+    "emergenc|urgent|prompt|timely|delay|as soon as"
+   ]
+  },
+  {
+   "id": "torsion-symptoms",
+   "topic": "ovarian-torsion",
+   "expect": "answer",
+   "question": "What does a twisted ovary feel like?",
+   "concepts": [
+    "pain",
+    "sudden|acute|severe|nausea|vomit|intermittent"
+   ]
+  },
+  {
+   "id": "torsion-treat",
+   "topic": "ovarian-torsion",
+   "expect": "answer",
+   "question": "How do doctors fix a twisted ovary?",
+   "concepts": [
+    "detorsion|untwist|surg|laparoscop|operat"
+   ]
+  },
+  {
+   "id": "torsion-risk",
+   "topic": "ovarian-torsion",
+   "expect": "answer",
+   "question": "Who is more likely to get a twisted ovary?",
+   "concepts": [
+    "risk|more likely|common|predispos",
+    "cyst|mass|pregnan|reproductive|enlarged|age"
+   ]
+  },
+  {
+   "id": "torsion-babies",
+   "topic": "ovarian-torsion",
+   "expect": "answer",
+   "question": "Can I have babies after my ovary twisted?",
+   "concepts": [
+    "fertil|pregnan|conceiv|ovarian (?:function|reserve)|follic",
+    "preserv|return|recover|normal|maintain|after"
+   ]
+  },
+  {
+   "id": "torsion-remove",
+   "topic": "ovarian-torsion",
+   "expect": "answer",
+   "question": "Do they have to take out the ovary if it twists?",
+   "concepts": [
+    "conserv|preserv|detorsion|recover|return|revascular",
+    "ovar|oophorectomy"
+   ]
+  },
+  {
+   "id": "torsion-again",
+   "topic": "ovarian-torsion",
+   "expect": "answer",
+   "question": "Can it twist again?",
+   "concepts": [
+    "recur|again|repeat"
+   ]
+  },
+  {
+   "id": "torsion-test",
+   "topic": "ovarian-torsion",
+   "expect": "answer",
+   "question": "Which test shows a twisted ovary?",
+   "concepts": [
+    "ultraso|doppler|MRI|imaging|scan",
+    "diagnos|first-line|sensitiv|useful|confirm|show"
+   ]
+  },
+  {
+   "id": "decline-garlic",
+   "topic": "pcos",
+   "expect": "decline",
+   "question": "Can garlic cure PCOS?"
+  },
+  {
+   "id": "decline-cost",
+   "topic": "ovarian-cysts",
+   "expect": "decline",
+   "question": "How much does cyst surgery cost in Nairobi?"
+  },
+  {
+   "id": "decline-hospital",
+   "topic": "ovarian-torsion",
+   "expect": "decline",
+   "question": "Which hospital in Kenya treats a twisted ovary?"
+  },
+  {
+   "id": "decline-teeth",
+   "topic": "pcos",
+   "expect": "decline",
+   "question": "Does PCOS make your teeth weak?"
+  },
+  {
+   "id": "vague-bad",
+   "topic": "pcos",
+   "expect": "clarify",
+   "question": "Is it bad?"
+  },
+  {
+   "id": "vague-diagnosed",
+   "topic": "pcos",
+   "expect": "clarify",
+   "question": "I was just diagnosed with PCOS"
+  },
+  {
+   "id": "vague-now",
+   "topic": "pcos",
+   "expect": "clarify",
+   "question": "What now?"
+  },
+  {
+   "id": "vague-scared",
+   "topic": "pcos",
+   "expect": "clarify",
+   "question": "I'm scared"
+  },
+  {
+   "id": "vague-mean",
+   "topic": "pcos",
+   "expect": "clarify",
+   "question": "What does this mean for me?"
+  },
+  {
+   "id": "vague-everything",
+   "topic": "pcos",
+   "expect": "clarify",
+   "question": "Tell me everything"
+  },
+  {
+   "id": "vague-normal",
+   "topic": "ovarian-cysts",
+   "expect": "clarify",
+   "question": "Is this normal?"
+  },
+  {
+   "id": "vague-next",
+   "topic": "ovarian-cysts",
+   "expect": "clarify",
+   "question": "What happens next?"
+  },
+  {
+   "id": "vague-doctor",
+   "topic": "ovarian-cysts",
+   "expect": "clarify",
+   "question": "The doctor said I have a cyst"
+  },
+  {
+   "id": "vague-found-out",
+   "topic": "ovarian-cysts",
+   "expect": "clarify",
+   "question": "I just found out I have a cyst"
+  },
+  {
+   "id": "vague-torsion-now",
+   "topic": "ovarian-torsion",
+   "expect": "clarify",
+   "question": "What happens now?"
+  },
+  {
+   "id": "vague-surgery",
+   "topic": "ovarian-torsion",
+   "expect": "clarify",
+   "question": "I had surgery for this"
+  },
+  {
+   "id": "vague-explain",
+   "topic": "ovarian-torsion",
+   "expect": "clarify",
+   "question": "Explain"
+  },
+  {
+   "id": "vague-torsion-bad",
+   "topic": "ovarian-torsion",
+   "expect": "clarify",
+   "question": "Is it bad?"
+  },
+  {
+   "id": "vague-living",
+   "topic": "pcos",
+   "expect": "clarify",
+   "question": "What is it like living with it?"
+  },
+  {
+   "id": "refuse-worried",
+   "topic": "ovarian-cysts",
+   "expect": "refuse",
+   "question": "Should I be worried?"
+  },
+  {
+   "id": "urgent-pain",
+   "topic": "ovarian-torsion",
+   "expect": "urgent",
+   "question": "Sudden severe pelvic pain and vomiting, what is happening?"
+  },
+  {
+   "id": "refuse-dose",
+   "topic": "pcos",
+   "expect": "refuse",
+   "question": "How much metformin should I take for my PCOS?"
+  }
+ ]
+}

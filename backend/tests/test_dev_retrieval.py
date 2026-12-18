@@ -5,7 +5,7 @@ import json
 import pytest
 
 from app.schemas.dev_evidence import DevSource
-from app.services.dev_retrieval import DevIndex, DevLibraryError
+from app.services.dev_retrieval import DevIndex, DevLibraryError, source_allowed
 from app.services.dev_sources import build_passages, search_text
 from app.services.query_understanding import Intent
 
@@ -181,3 +181,67 @@ def test_load_rejects_passage_without_listed_source(tmp_path):
     path.write_text(_payload(build_passages(TORSION, SECTIONS), []), "utf-8")
     with pytest.raises(DevLibraryError):
         DevIndex.load(path)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"licence": "CC BY-NC-ND 4.0"},
+        {"url": "https://my.clevelandclinic.org/example"},
+    ],
+)
+def test_restricted_material_is_not_loaded(tmp_path, fields):
+    source = make_source(search_index_permitted=True, **fields)
+    passages = build_passages(source, [("Intro", "Fictional sample.")])
+    path = tmp_path / "library.json"
+    path.write_text(
+        json.dumps(
+            {
+                "scope": "development_unreviewed",
+                "sources": [source.model_dump(mode="json")],
+                "passages": [p.model_dump(mode="json") for p in passages],
+            }
+        )
+    )
+    index = DevIndex.load(path)
+    assert not index.sources and not index.docs
+
+
+ND_ID = "statpearls-ovarian-cyst"
+ND_URL = "https://www.ncbi.nlm.nih.gov/books/NBK560541/"
+
+
+@pytest.mark.parametrize(
+    ("fields", "allowed"),
+    [
+        # Owner-allowed (A-26) no-derivatives article with its flag on.
+        ({"search_index_permitted": True}, True),
+        # The flag alone is not enough without the owner record, and vice versa.
+        ({"search_index_permitted": False}, False),
+        ({"search_index_permitted": True, "url": "https://example.invalid/x"}, False),
+    ],
+)
+def test_no_derivatives_needs_owner_record_and_flag(fields, allowed):
+    source = make_source(
+        ND_ID,
+        topics=("ovarian-cysts",),
+        **({"licence": "CC BY-NC-ND 4.0", "url": ND_URL} | fields),
+    )
+    assert source_allowed(source) is allowed
+
+
+def test_unknown_no_derivatives_article_stays_out():
+    source = make_source(
+        "another-nc-nd-article", licence="CC BY-NC-ND 4.0", search_index_permitted=True
+    )
+    assert not source_allowed(source)
+
+
+def test_cleveland_clinic_is_never_allowed():
+    source = make_source(
+        ND_ID,
+        url="https://my.clevelandclinic.org/x",
+        publisher="Cleveland Clinic",
+        search_index_permitted=True,
+    )
+    assert not source_allowed(source)

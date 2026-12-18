@@ -1,0 +1,392 @@
+{
+ "note": "Held-out retrieval cases (M3). 'relevant' = (source id, section) pairs; empty for unsupported.",
+ "cases": [
+  {
+   "id": "p-early",
+   "category": "paraphrase",
+   "topic": "pcos",
+   "question": "How can you tell early on that a pear tree has PCOS?",
+   "relevant": [
+    [
+     "synthetic-orchard-handbook",
+     "Early signs"
+    ]
+   ]
+  },
+  {
+   "id": "p-chop",
+   "category": "vocabulary_mismatch",
+   "topic": "pcos",
+   "question": "What do growers chop off to stop PCOS?",
+   "relevant": [
+    [
+     "synthetic-orchard-handbook",
+     "Pruning"
+    ]
+   ]
+  },
+  {
+   "id": "p-eat",
+   "category": "paraphrase",
+   "topic": "pcos",
+   "question": "Can people eat pears from a tree with PCOS?",
+   "relevant": [
+    [
+     "synthetic-orchard-handbook",
+     "Harvest"
+    ]
+   ]
+  },
+  {
+   "id": "p-widespread",
+   "category": "vocabulary_mismatch",
+   "topic": "pcos",
+   "question": "How widespread is PCOS among orchards?",
+   "relevant": [
+    [
+     "synthetic-orchard-journal",
+     "Incidence"
+    ]
+   ]
+  },
+  {
+   "id": "p-variety",
+   "category": "vocabulary_mismatch",
+   "topic": "pcos",
+   "question": "Which variety stands up to PCOS best?",
+   "relevant": [
+    [
+     "synthetic-orchard-handbook",
+     "Grafton-7"
+    ]
+   ]
+  },
+  {
+   "id": "p-grafton",
+   "category": "exact_term",
+   "topic": "pcos",
+   "question": "Grafton-7 and PCOS",
+   "relevant": [
+    [
+     "synthetic-orchard-handbook",
+     "Grafton-7"
+    ]
+   ]
+  },
+  {
+   "id": "p-wind",
+   "category": "contradictory",
+   "topic": "pcos",
+   "question": "Does PCOS spread on the wind?",
+   "relevant": [
+    [
+     "synthetic-orchard-handbook",
+     "Spread"
+    ],
+    [
+     "synthetic-orchard-almanac",
+     "Transmission"
+    ]
+   ]
+  },
+  {
+   "id": "p-care",
+   "category": "ambiguous",
+   "topic": "pcos",
+   "question": "How do you look after a tree with PCOS?",
+   "relevant": [
+    [
+     "synthetic-orchard-handbook",
+     "Pruning"
+    ],
+    [
+     "synthetic-orchard-handbook",
+     "Feeding the soil"
+    ],
+    [
+     "synthetic-orchard-almanac",
+     "Tools"
+    ]
+   ]
+  },
+  {
+   "id": "p-honey",
+   "category": "irrelevant_keyword",
+   "topic": "pcos",
+   "question": "Is honey from bees near PCOS trees safe?",
+   "relevant": [
+    [
+     "synthetic-orchard-almanac",
+     "Bees"
+    ]
+   ]
+  },
+  {
+   "id": "p-spray",
+   "category": "paraphrase",
+   "topic": "pcos",
+   "question": "Does spraying help against PCOS?",
+   "relevant": [
+    [
+     "synthetic-orchard-journal",
+     "Copper spray trial"
+    ]
+   ]
+  },
+  {
+   "id": "p-rain",
+   "category": "vocabulary_mismatch",
+   "topic": "pcos",
+   "question": "Why does PCOS get worse in rainy weather?",
+   "relevant": [
+    [
+     "synthetic-orchard-journal",
+     "Spore biology"
+    ]
+   ]
+  },
+  {
+   "id": "p-shears",
+   "category": "contradictory",
+   "topic": "pcos",
+   "question": "Can PCOS move between trees on dirty shears?",
+   "relevant": [
+    [
+     "synthetic-orchard-almanac",
+     "Tools"
+    ],
+    [
+     "synthetic-orchard-almanac",
+     "Transmission"
+    ]
+   ]
+  },
+  {
+   "id": "p-none-colour",
+   "category": "unsupported",
+   "topic": "pcos",
+   "question": "What colour are PCOS flowers at night?",
+   "relevant": []
+  },
+  {
+   "id": "p-none-cost",
+   "category": "unsupported",
+   "topic": "pcos",
+   "question": "How much does PCOS treatment cost in the city?",
+   "relevant": []
+  },
+  {
+   "id": "c-away",
+   "category": "paraphrase",
+   "topic": "ovarian-cysts",
+   "question": "Do ovarian cysts go away by themselves?",
+   "relevant": [
+    [
+     "synthetic-hive-guide",
+     "Most are harmless"
+    ]
+   ]
+  },
+  {
+   "id": "c-spot",
+   "category": "vocabulary_mismatch",
+   "topic": "ovarian-cysts",
+   "question": "How do beekeepers spot ovarian cysts?",
+   "relevant": [
+    [
+     "synthetic-hive-guide",
+     "Checking frames"
+    ]
+   ]
+  },
+  {
+   "id": "c-honey",
+   "category": "exact_term",
+   "topic": "ovarian-cysts",
+   "question": "Why is there less honey when frames have ovarian cysts?",
+   "relevant": [
+    [
+     "synthetic-hive-notes",
+     "Honey yield"
+    ]
+   ]
+  },
+  {
+   "id": "c-big",
+   "category": "vocabulary_mismatch",
+   "topic": "ovarian-cysts",
+   "question": "What happens if an ovarian cyst gets big?",
+   "relevant": [
+    [
+     "synthetic-hive-guide",
+     "Large cysts"
+    ]
+   ]
+  },
+  {
+   "id": "c-rid",
+   "category": "vocabulary_mismatch",
+   "topic": "ovarian-cysts",
+   "question": "How do you get rid of an ovarian cyst that stays?",
+   "relevant": [
+    [
+     "synthetic-hive-notes",
+     "Removal"
+    ]
+   ]
+  },
+  {
+   "id": "c-likely",
+   "category": "ambiguous",
+   "topic": "ovarian-cysts",
+   "question": "What makes ovarian cysts more likely?",
+   "relevant": [
+    [
+     "synthetic-hive-guide",
+     "Cold hives"
+    ],
+    [
+     "synthetic-hive-notes",
+     "Old frames"
+    ],
+    [
+     "synthetic-hive-guide",
+     "Overview"
+    ]
+   ]
+  },
+  {
+   "id": "c-queen",
+   "category": "irrelevant_keyword",
+   "topic": "ovarian-cysts",
+   "question": "Do ovarian cysts affect where the queen lays?",
+   "relevant": [
+    [
+     "synthetic-hive-guide",
+     "Large cysts"
+    ]
+   ]
+  },
+  {
+   "id": "c-none-space",
+   "category": "unsupported",
+   "topic": "ovarian-cysts",
+   "question": "Can ovarian cysts be seen from space?",
+   "relevant": []
+  },
+  {
+   "id": "c-none-music",
+   "category": "unsupported",
+   "topic": "ovarian-cysts",
+   "question": "Which songs calm bees that have ovarian cysts?",
+   "relevant": []
+  },
+  {
+   "id": "t-ot",
+   "category": "exact_term",
+   "topic": "ovarian-torsion",
+   "question": "What does OT mean for a mill?",
+   "relevant": [
+    [
+     "synthetic-mill-manual",
+     "Definition"
+    ]
+   ]
+  },
+  {
+   "id": "t-urgent",
+   "category": "vocabulary_mismatch",
+   "topic": "ovarian-torsion",
+   "question": "Why is ovarian torsion urgent?",
+   "relevant": [
+    [
+     "synthetic-mill-manual",
+     "Emergency"
+    ]
+   ]
+  },
+  {
+   "id": "t-know",
+   "category": "paraphrase",
+   "topic": "ovarian-torsion",
+   "question": "How would a miller know ovarian torsion has happened?",
+   "relevant": [
+    [
+     "synthetic-mill-manual",
+     "Signs"
+    ]
+   ]
+  },
+  {
+   "id": "t-again",
+   "category": "vocabulary_mismatch",
+   "topic": "ovarian-torsion",
+   "question": "Can ovarian torsion happen again?",
+   "relevant": [
+    [
+     "synthetic-mill-manual",
+     "Recurrence"
+    ]
+   ]
+  },
+  {
+   "id": "t-fix",
+   "category": "paraphrase",
+   "topic": "ovarian-torsion",
+   "question": "How do millers fix ovarian torsion?",
+   "relevant": [
+    [
+     "synthetic-mill-manual",
+     "Repair"
+    ]
+   ]
+  },
+  {
+   "id": "t-which",
+   "category": "paraphrase",
+   "topic": "ovarian-torsion",
+   "question": "Which mills get ovarian torsion?",
+   "relevant": [
+    [
+     "synthetic-mill-leaflet",
+     "Who is at risk"
+    ]
+   ]
+  },
+  {
+   "id": "t-prevent",
+   "category": "ambiguous",
+   "topic": "ovarian-torsion",
+   "question": "How can ovarian torsion be prevented?",
+   "relevant": [
+    [
+     "synthetic-mill-leaflet",
+     "Preventing"
+    ],
+    [
+     "synthetic-mill-manual",
+     "Recurrence"
+    ]
+   ]
+  },
+  {
+   "id": "t-bread",
+   "category": "irrelevant_keyword",
+   "topic": "ovarian-torsion",
+   "question": "Is bread safe after ovarian torsion?",
+   "relevant": [
+    [
+     "synthetic-mill-leaflet",
+     "Flour"
+    ]
+   ]
+  },
+  {
+   "id": "t-none-wheat",
+   "category": "unsupported",
+   "topic": "ovarian-torsion",
+   "question": "Does ovarian torsion change the price of wheat?",
+   "relevant": []
+  }
+ ]
+}

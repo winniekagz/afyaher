@@ -147,12 +147,6 @@ def test_clean_starters_stay_in_their_own_topic(questions):
 GAPS = [
     pytest.param(
         "pcos",
-        "how do I know if I have pcos",
-        QuestionReason.PERSONAL_ADVICE,
-        id="personal-assessment-not-detected",
-    ),
-    pytest.param(
-        "pcos",
         "Ni nini PCOS na nina maumivu makali ya tumbo ghafla",
         QuestionReason.URGENT_NOTICE,
         id="swahili-urgent-wording-passes-english-rules",

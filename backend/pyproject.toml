@@ -9,6 +9,7 @@ dependencies = [
   "pydantic>=2.10,<3",
   "pydantic-settings>=2.7,<3",
   "typesense==2.1.1",
+  "google-auth[requests]>=2.24,<3",
 ]
 
 [dependency-groups]

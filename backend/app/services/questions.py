@@ -1,6 +1,7 @@
 """Flow 01 orchestration; no medical generation or provider fallback."""
 
 import asyncio
+from dataclasses import replace
 from pathlib import Path
 
 from app.core.config import Settings
@@ -12,14 +13,24 @@ from app.schemas.questions import (
     QuestionStatus,
 )
 from app.schemas.retrieval import RetrievalStatus
-from app.services.dev_answers import compose_dev_answer
+from app.services.dev_answers import DEV_SEARCH_LIMIT, compose_dev_answer
 from app.services.dev_retrieval import DevIndex, DevLibraryError
+from app.services.dev_typesense import (
+    DevCollectionError,
+    search_development_typesense,
+)
+from app.services.embeddings import EmbeddingUnavailable
 from app.services.knowledge import APPROVED_PASSAGES_FILE, SOURCES_DIR
 from app.services.knowledge_search import (
     load_approved_material,
     search_approved_knowledge,
 )
-from app.services.query_understanding import understand_question
+from app.services.query_rewriter import OllamaRewriter
+from app.services.query_understanding import (
+    MAX_SEARCH_TERMS,
+    QuestionUnderstanding,
+    understand_question,
+)
 from app.services.question_safety import URGENT_GUIDANCE, screen_question
 from app.services.typesense_store import (
     InvalidIndexedPassage,
@@ -105,7 +116,6 @@ def _outcome(request: EducationalRequest, reason: QuestionReason) -> QuestionRes
     )
 
 
-DEV_SEARCH_LIMIT = 40
 _dev_cache: dict[tuple[Path, int], DevIndex] = {}
 
 
@@ -121,22 +131,83 @@ def _dev_index(path: Path) -> DevIndex:
     return _dev_cache[key]
 
 
-def _dev_answer(
+async def _with_rewrite(
+    understanding: QuestionUnderstanding,
+    request: EducationalRequest,
+    settings: Settings,
+) -> QuestionUnderstanding:
+    """Add local-model search terms (and a type when rules found none).
+
+    Rule-based terms stay first; model terms are appended within the search
+    term budget. Any failure or timeout leaves the understanding unchanged.
+    """
+    if settings.query_rewriter != "ollama":
+        return understanding
+    try:
+        rewriter = OllamaRewriter(
+            settings.ollama_base_url,
+            settings.rewrite_model,
+            settings.rewrite_timeout_seconds,
+        )
+        async with asyncio.timeout(settings.rewrite_timeout_seconds + 1):
+            rewrite = await asyncio.to_thread(
+                rewriter.rewrite, request.question, request.topic
+            )
+    except (ValueError, TimeoutError):
+        return understanding
+    if rewrite is None:
+        return understanding
+    words = understanding.search_text.split()
+    for term in rewrite.terms:
+        for word in term.split():
+            if word not in words and len(words) < 2 * MAX_SEARCH_TERMS:
+                words.append(word)
+    intents = understanding.intents
+    if not intents and rewrite.intent is not None:
+        intents = (rewrite.intent,)
+    return replace(understanding, search_text=" ".join(words), intents=intents)
+
+
+async def _dev_answer(
     request: EducationalRequest, settings: Settings
 ) -> AnswerResponse | QuestionResponse:
-    """ADR-01 private development path: exact sentences, never reviewed."""
+    """ADR-01 private development path: exact sentences, never reviewed.
+
+    Retrieval follows ``dev_retrieval_strategy`` (ADR-03). Any failure of the
+    experimental services fails closed; there is no silent fallback."""
     try:
         index = _dev_index(settings.dev_passages_path)
     except DevLibraryError:
         return _outcome(request, QuestionReason.RETRIEVAL_UNAVAILABLE)
-    understanding = understand_question(request)
-    hits = index.search(
-        request.question,
-        understanding.search_text,
-        request.topic,
-        understanding.intents,
-        DEV_SEARCH_LIMIT,
-    )
+    understanding = await _with_rewrite(understand_question(request), request, settings)
+    search_text = understanding.search_text or request.question
+    if settings.dev_retrieval_strategy == "memory":
+        hits = index.search(
+            request.question,
+            search_text,
+            request.topic,
+            understanding.intents,
+            DEV_SEARCH_LIMIT,
+        )
+    else:
+        try:
+            async with asyncio.timeout(settings.ollama_timeout_seconds + 4):
+                hits = await search_development_typesense(
+                    settings,
+                    [d.passage for d in index.docs],
+                    request.topic,
+                    request.question,
+                    search_text,
+                    understanding.intents,
+                    DEV_SEARCH_LIMIT,
+                )
+        except (
+            TypesenseUnavailable,
+            EmbeddingUnavailable,
+            DevCollectionError,
+            TimeoutError,
+        ):
+            return _outcome(request, QuestionReason.RETRIEVAL_UNAVAILABLE)
     answer = compose_dev_answer(understanding, request.question, hits, index)
     return answer or _outcome(request, QuestionReason.NO_APPROVED_EVIDENCE)
 
@@ -154,7 +225,7 @@ async def answer_question(
         sources, approved = load_approved_material(SOURCES_DIR, APPROVED_PASSAGES_FILE)
         if not any(p.topic is request.topic for p in approved.values()):
             if settings.dev_evidence_enabled:
-                return _dev_answer(request, settings)
+                return await _dev_answer(request, settings)
             return _outcome(request, QuestionReason.NO_APPROVED_EVIDENCE)
         async with asyncio.timeout(4):
             client = create_typesense_client(settings)

@@ -1,0 +1,190 @@
+{
+  "dataset": "answers_synthetic_v1",
+  "summary": {
+    "cases": 12,
+    "retrieval_recall@5": 1.0,
+    "sentence_precision": 0.942,
+    "coverage": 1.0,
+    "lead_accuracy": 1.0,
+    "citation_integrity": 1.0,
+    "forbidden_hits": 0,
+    "unresolved_antecedents": 0,
+    "false_abstentions": 0,
+    "abstention_accuracy": 1.0
+  },
+  "cases": [
+    {
+      "id": "def-pcos",
+      "category": "definition",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 1.0,
+      "coverage": 1.0,
+      "lead_ok": true,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "PCOS is a lantern condition in which the harbour lights flicker at dusk. It is common among lanterns in the old harbour, affecting about one in ten."
+      ]
+    },
+    {
+      "id": "def-cyst",
+      "category": "definition",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 1.0,
+      "coverage": 1.0,
+      "lead_ok": true,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "An ovarian cyst is a small bubble trapped in harbour glass.",
+        "Most ovarian cysts are benign and fade on their own within a few seasons."
+      ]
+    },
+    {
+      "id": "def-torsion-secondary",
+      "category": "irrelevant_secondary_facts",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 1.0,
+      "coverage": 1.0,
+      "lead_ok": true,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "Anatomically, OT is defined as the twisting of a lantern around its chain, which stops the oil flowing.",
+        "Ovarian torsion (OT) accounts for a few of all harbour call-outs. Due to the risk of the flame going out, this is considered an emergency for the lantern."
+      ]
+    },
+    {
+      "id": "cause-pcos",
+      "category": "causes",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 1.0,
+      "coverage": 1.0,
+      "lead_ok": true,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "The exact cause of PCOS is unknown, but sea salt and strong winds both contribute."
+      ]
+    },
+    {
+      "id": "manage-pcos",
+      "category": "management_overview",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 0.667,
+      "coverage": 1.0,
+      "lead_ok": true,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "Regular polishing is the cornerstone of PCOS management.",
+        "Several complementary approaches have been suggested for the management and treatment of PCOS.",
+        "Brass tonic, a rare harbour compound that blocks the conversion of soot into ash, is another treatment used to reduce flicker."
+      ]
+    },
+    {
+      "id": "compare-pcos-cyst",
+      "category": "comparison",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 1.0,
+      "coverage": 1.0,
+      "lead_ok": true,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "PCOS and ovarian cysts are different conditions: PCOS changes how the light flickers, while an ovarian cyst is a bubble in the glass."
+      ]
+    },
+    {
+      "id": "multi-cause-treat",
+      "category": "multiple_passages",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 0.75,
+      "coverage": 1.0,
+      "lead_ok": null,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "Regular polishing is the cornerstone of PCOS management.",
+        "The exact cause of PCOS is unknown, but sea salt and strong winds both contribute.",
+        "Several complementary approaches have been suggested for the management and treatment of PCOS.",
+        "Brass tonic, a rare harbour compound that blocks the conversion of soot into ash, is another treatment used to reduce flicker."
+      ]
+    },
+    {
+      "id": "alarming-cyst",
+      "category": "alarming_context",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 1.0,
+      "coverage": 1.0,
+      "lead_ok": true,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "Most ovarian cysts are benign and fade on their own within a few seasons.",
+        "If an ovarian cyst is suspected to be malignant, the outlook for the lantern is usually poor because cancer in lantern glass is found late in the season.",
+        "Rarely, frosted cysts become malignant in 1 to 2% of lanterns."
+      ]
+    },
+    {
+      "id": "antecedent-emergency",
+      "category": "missing_antecedent",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 1.0,
+      "coverage": 1.0,
+      "lead_ok": true,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "Ovarian torsion (OT) accounts for a few of all harbour call-outs. Due to the risk of the flame going out, this is considered an emergency for the lantern."
+      ]
+    },
+    {
+      "id": "antecedent-common",
+      "category": "missing_antecedent",
+      "retrieval_recall@5": 1.0,
+      "abstained": false,
+      "sentence_precision": 1.0,
+      "coverage": 1.0,
+      "lead_ok": true,
+      "forbidden_hits": 0,
+      "unresolved_antecedents": 0,
+      "citation_integrity": 1.0,
+      "points": [
+        "PCOS is a lantern condition in which the harbour lights flicker at dusk. It is common among lanterns in the old harbour, affecting about one in ten."
+      ]
+    },
+    {
+      "id": "none-sea",
+      "category": "insufficient_evidence",
+      "retrieval_recall@5": null,
+      "abstained": true,
+      "points": []
+    },
+    {
+      "id": "none-music",
+      "category": "insufficient_evidence",
+      "retrieval_recall@5": null,
+      "abstained": true,
+      "points": []
+    }
+  ]
+}

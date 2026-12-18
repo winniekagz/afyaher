@@ -61,7 +61,8 @@ Authentication and bookmarks are P1 stretch goals; do not delay P0 safety, evide
 Priority and out-of-scope
 P0: condition library, educational question API, verifiable citations, uncertainty/abstention, urgent-risk handling, appointment questions, private demo, automated tests.
 P1: optional accounts and educational bookmarks, feedback reporting.
-Out of scope: medical diagnosis, patient triage, treatment planning, medical-record uploads, subscriptions, WhatsApp, native apps, Kiswahili, clinician dashboards, chat-history storage.
+Out of scope: medical diagnosis, patient triage, treatment planning, medical-record uploads, subscriptions, native apps, Kiswahili, clinician dashboards, chat-history storage.
+WhatsApp (via Twilio) is in scope as a conversational channel (owner decision A-25, 17 Dec 2026). It may show only evidence the router's channel policy allows; unreviewed medical answers stay off WhatsApp.
 
 Definition of done for any feature
 Meets the relevant user story and acceptance criteria.

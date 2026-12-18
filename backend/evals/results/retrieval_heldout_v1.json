@@ -1,0 +1,3621 @@
+{
+  "dataset": "retrieval_heldout_v1",
+  "k": 5,
+  "strategies": {
+    "memory": {
+      "summary": {
+        "recall@5": 0.747,
+        "mrr@10": 0.641,
+        "irrelevant@1": 0.481,
+        "irrelevant@5": 0.806,
+        "mean_returned": 4.963,
+        "unsupported_returns_any": 1.0,
+        "recall@5_by_category": {
+          "ambiguous": 0.722,
+          "contradictory": 1.0,
+          "exact_term": 1.0,
+          "irrelevant_keyword": 1.0,
+          "paraphrase": 0.857,
+          "vocabulary_mismatch": 0.444
+        },
+        "latency_ms_p50": 0.1,
+        "latency_ms_p95": 0.2
+      },
+      "cases": [
+        {
+          "id": "p-early",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.25,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ]
+          ]
+        },
+        {
+          "id": "p-chop",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ]
+          ]
+        },
+        {
+          "id": "p-eat",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ]
+          ]
+        },
+        {
+          "id": "p-widespread",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ]
+          ]
+        },
+        {
+          "id": "p-variety",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.125,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-grafton",
+          "category": "exact_term",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ]
+          ]
+        },
+        {
+          "id": "p-wind",
+          "category": "contradictory",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.6,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ]
+          ]
+        },
+        {
+          "id": "p-care",
+          "category": "ambiguous",
+          "returned": 5,
+          "recall@5": 0.667,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.6,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ]
+          ]
+        },
+        {
+          "id": "p-honey",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ]
+          ]
+        },
+        {
+          "id": "p-spray",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ]
+          ]
+        },
+        {
+          "id": "p-rain",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.111,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-shears",
+          "category": "contradictory",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.6,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-none-colour",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-none-cost",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "c-away",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-spot",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ]
+          ]
+        },
+        {
+          "id": "c-honey",
+          "category": "exact_term",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ]
+          ]
+        },
+        {
+          "id": "c-big",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-rid",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.125,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-likely",
+          "category": "ambiguous",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.4,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-queen",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-none-space",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-none-music",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ]
+          ]
+        },
+        {
+          "id": "t-ot",
+          "category": "exact_term",
+          "returned": 4,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.75,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ]
+          ]
+        },
+        {
+          "id": "t-urgent",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ]
+          ]
+        },
+        {
+          "id": "t-know",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.2,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ]
+          ]
+        },
+        {
+          "id": "t-again",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ]
+          ]
+        },
+        {
+          "id": "t-fix",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ]
+          ]
+        },
+        {
+          "id": "t-which",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ]
+          ]
+        },
+        {
+          "id": "t-prevent",
+          "category": "ambiguous",
+          "returned": 5,
+          "recall@5": 0.5,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ]
+          ]
+        },
+        {
+          "id": "t-bread",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ]
+          ]
+        },
+        {
+          "id": "t-none-wheat",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ]
+          ]
+        }
+      ]
+    },
+    "typesense_keyword": {
+      "summary": {
+        "recall@5": 0.66,
+        "mrr@10": 0.638,
+        "irrelevant@1": 0.296,
+        "irrelevant@5": 0.383,
+        "mean_returned": 1.852,
+        "unsupported_returns_any": 1.0,
+        "recall@5_by_category": {
+          "ambiguous": 0.278,
+          "contradictory": 0.5,
+          "exact_term": 1.0,
+          "irrelevant_keyword": 1.0,
+          "paraphrase": 0.714,
+          "vocabulary_mismatch": 0.556
+        },
+        "latency_ms_p50": 4.9,
+        "latency_ms_p95": 6.7
+      },
+      "cases": [
+        {
+          "id": "p-early",
+          "category": "paraphrase",
+          "returned": 1,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ]
+          ]
+        },
+        {
+          "id": "p-chop",
+          "category": "vocabulary_mismatch",
+          "returned": 1,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ]
+          ]
+        },
+        {
+          "id": "p-eat",
+          "category": "paraphrase",
+          "returned": 1,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ]
+          ]
+        },
+        {
+          "id": "p-widespread",
+          "category": "vocabulary_mismatch",
+          "returned": 2,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.5,
+          "ranked": [
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ]
+          ]
+        },
+        {
+          "id": "p-variety",
+          "category": "vocabulary_mismatch",
+          "returned": 1,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ]
+          ]
+        },
+        {
+          "id": "p-grafton",
+          "category": "exact_term",
+          "returned": 1,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ]
+          ]
+        },
+        {
+          "id": "p-wind",
+          "category": "contradictory",
+          "returned": 1,
+          "recall@5": 0.5,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ]
+          ]
+        },
+        {
+          "id": "p-care",
+          "category": "ambiguous",
+          "returned": 3,
+          "recall@5": 0.333,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.667,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ]
+          ]
+        },
+        {
+          "id": "p-honey",
+          "category": "irrelevant_keyword",
+          "returned": 1,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-spray",
+          "category": "paraphrase",
+          "returned": 1,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ]
+          ]
+        },
+        {
+          "id": "p-rain",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.2,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ]
+          ]
+        },
+        {
+          "id": "p-shears",
+          "category": "contradictory",
+          "returned": 2,
+          "recall@5": 0.5,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.5,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ]
+          ]
+        },
+        {
+          "id": "p-none-colour",
+          "category": "unsupported",
+          "returned": 1,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ]
+          ]
+        },
+        {
+          "id": "p-none-cost",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ]
+          ]
+        },
+        {
+          "id": "c-away",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-spot",
+          "category": "vocabulary_mismatch",
+          "returned": 1,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-honey",
+          "category": "exact_term",
+          "returned": 1,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ]
+          ]
+        },
+        {
+          "id": "c-big",
+          "category": "vocabulary_mismatch",
+          "returned": 0,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": []
+        },
+        {
+          "id": "c-rid",
+          "category": "vocabulary_mismatch",
+          "returned": 0,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": []
+        },
+        {
+          "id": "c-likely",
+          "category": "ambiguous",
+          "returned": 0,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": []
+        },
+        {
+          "id": "c-queen",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-none-space",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Cold hives"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ]
+          ]
+        },
+        {
+          "id": "c-none-music",
+          "category": "unsupported",
+          "returned": 2,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ]
+          ]
+        },
+        {
+          "id": "t-ot",
+          "category": "exact_term",
+          "returned": 3,
+          "recall@5": 1.0,
+          "mrr": 0.333,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.667,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ]
+          ]
+        },
+        {
+          "id": "t-urgent",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.2,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ]
+          ]
+        },
+        {
+          "id": "t-know",
+          "category": "paraphrase",
+          "returned": 1,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Repair"
+            ]
+          ]
+        },
+        {
+          "id": "t-again",
+          "category": "vocabulary_mismatch",
+          "returned": 1,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ]
+          ]
+        },
+        {
+          "id": "t-fix",
+          "category": "paraphrase",
+          "returned": 1,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Repair"
+            ]
+          ]
+        },
+        {
+          "id": "t-which",
+          "category": "paraphrase",
+          "returned": 1,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ]
+          ]
+        },
+        {
+          "id": "t-prevent",
+          "category": "ambiguous",
+          "returned": 1,
+          "recall@5": 0.5,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.0,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ]
+          ]
+        },
+        {
+          "id": "t-bread",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ]
+          ]
+        },
+        {
+          "id": "t-none-wheat",
+          "category": "unsupported",
+          "returned": 1,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ]
+          ]
+        }
+      ]
+    },
+    "typesense_semantic": {
+      "summary": {
+        "recall@5": 0.833,
+        "mrr@10": 0.711,
+        "irrelevant@1": 0.444,
+        "irrelevant@5": 0.8,
+        "mean_returned": 5.0,
+        "unsupported_returns_any": 1.0,
+        "recall@5_by_category": {
+          "ambiguous": 0.5,
+          "contradictory": 1.0,
+          "exact_term": 1.0,
+          "irrelevant_keyword": 1.0,
+          "paraphrase": 0.857,
+          "vocabulary_mismatch": 0.778
+        },
+        "latency_ms_p50": 127.6,
+        "latency_ms_p95": 167.9,
+        "query_embedding_ms_p50": 119.2
+      },
+      "cases": [
+        {
+          "id": "p-early",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-chop",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Pruning"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ]
+          ]
+        },
+        {
+          "id": "p-eat",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ]
+          ]
+        },
+        {
+          "id": "p-widespread",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-variety",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ]
+          ]
+        },
+        {
+          "id": "p-grafton",
+          "category": "exact_term",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-wind",
+          "category": "contradictory",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.6,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ]
+          ]
+        },
+        {
+          "id": "p-care",
+          "category": "ambiguous",
+          "returned": 5,
+          "recall@5": 0.667,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.6,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ]
+          ]
+        },
+        {
+          "id": "p-honey",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ]
+          ]
+        },
+        {
+          "id": "p-spray",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Pruning"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ]
+          ]
+        },
+        {
+          "id": "p-rain",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.2,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Pruning"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ]
+          ]
+        },
+        {
+          "id": "p-shears",
+          "category": "contradictory",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.6,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ]
+          ]
+        },
+        {
+          "id": "p-none-colour",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ]
+          ]
+        },
+        {
+          "id": "p-none-cost",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ]
+          ]
+        },
+        {
+          "id": "c-away",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ]
+          ]
+        },
+        {
+          "id": "c-spot",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.333,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ]
+          ]
+        },
+        {
+          "id": "c-honey",
+          "category": "exact_term",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ]
+          ]
+        },
+        {
+          "id": "c-big",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-rid",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.167,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-likely",
+          "category": "ambiguous",
+          "returned": 5,
+          "recall@5": 0.333,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-queen",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-none-space",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ]
+          ]
+        },
+        {
+          "id": "c-none-music",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "t-ot",
+          "category": "exact_term",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Repair"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ]
+          ]
+        },
+        {
+          "id": "t-urgent",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ]
+          ]
+        },
+        {
+          "id": "t-know",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ]
+          ]
+        },
+        {
+          "id": "t-again",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.143,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ]
+          ]
+        },
+        {
+          "id": "t-fix",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.143,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ]
+          ]
+        },
+        {
+          "id": "t-which",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.2,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ]
+          ]
+        },
+        {
+          "id": "t-prevent",
+          "category": "ambiguous",
+          "returned": 5,
+          "recall@5": 0.5,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ]
+          ]
+        },
+        {
+          "id": "t-bread",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ]
+          ]
+        },
+        {
+          "id": "t-none-wheat",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ]
+          ]
+        }
+      ]
+    },
+    "typesense_hybrid": {
+      "summary": {
+        "recall@5": 0.87,
+        "mrr@10": 0.811,
+        "irrelevant@1": 0.296,
+        "irrelevant@5": 0.793,
+        "mean_returned": 5.0,
+        "unsupported_returns_any": 1.0,
+        "recall@5_by_category": {
+          "ambiguous": 0.5,
+          "contradictory": 1.0,
+          "exact_term": 1.0,
+          "irrelevant_keyword": 1.0,
+          "paraphrase": 1.0,
+          "vocabulary_mismatch": 0.778
+        },
+        "latency_ms_p50": 128.2,
+        "latency_ms_p95": 198.1,
+        "query_embedding_ms_p50": 116.7
+      },
+      "cases": [
+        {
+          "id": "p-early",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-chop",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.333,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Pruning"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ]
+          ]
+        },
+        {
+          "id": "p-eat",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ]
+          ]
+        },
+        {
+          "id": "p-widespread",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-variety",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ]
+          ]
+        },
+        {
+          "id": "p-grafton",
+          "category": "exact_term",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Grafton-7"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-wind",
+          "category": "contradictory",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.6,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "What it is"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ]
+          ]
+        },
+        {
+          "id": "p-care",
+          "category": "ambiguous",
+          "returned": 5,
+          "recall@5": 0.667,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.6,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ]
+          ]
+        },
+        {
+          "id": "p-honey",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ]
+          ]
+        },
+        {
+          "id": "p-spray",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Pruning"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Feeding the soil"
+            ]
+          ]
+        },
+        {
+          "id": "p-rain",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.25,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ]
+          ]
+        },
+        {
+          "id": "p-shears",
+          "category": "contradictory",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.6,
+          "ranked": [
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Tools"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Spore biology"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ]
+          ]
+        },
+        {
+          "id": "p-none-colour",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Early signs"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Bees"
+            ]
+          ]
+        },
+        {
+          "id": "p-none-cost",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-orchard-journal",
+              "Copper spray trial"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Spread"
+            ],
+            [
+              "synthetic-orchard-journal",
+              "Incidence"
+            ],
+            [
+              "synthetic-orchard-almanac",
+              "Transmission"
+            ],
+            [
+              "synthetic-orchard-handbook",
+              "Harvest"
+            ]
+          ]
+        },
+        {
+          "id": "c-away",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ]
+          ]
+        },
+        {
+          "id": "c-spot",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ]
+          ]
+        },
+        {
+          "id": "c-honey",
+          "category": "exact_term",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ]
+          ]
+        },
+        {
+          "id": "c-big",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-rid",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.167,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-likely",
+          "category": "ambiguous",
+          "returned": 5,
+          "recall@5": 0.333,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-queen",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "c-none-space",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Old frames"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ]
+          ]
+        },
+        {
+          "id": "c-none-music",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-hive-guide",
+              "Most are harmless"
+            ],
+            [
+              "synthetic-hive-notes",
+              "Honey yield"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Large cysts"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Overview"
+            ],
+            [
+              "synthetic-hive-guide",
+              "Checking frames"
+            ]
+          ]
+        },
+        {
+          "id": "t-ot",
+          "category": "exact_term",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Repair"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ]
+          ]
+        },
+        {
+          "id": "t-urgent",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ]
+          ]
+        },
+        {
+          "id": "t-know",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Repair"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ]
+          ]
+        },
+        {
+          "id": "t-again",
+          "category": "vocabulary_mismatch",
+          "returned": 5,
+          "recall@5": 0.0,
+          "mrr": 0.143,
+          "irrelevant@1": 1.0,
+          "irrelevant@5": 1.0,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ]
+          ]
+        },
+        {
+          "id": "t-fix",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-manual",
+              "Repair"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ]
+          ]
+        },
+        {
+          "id": "t-which",
+          "category": "paraphrase",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ]
+          ]
+        },
+        {
+          "id": "t-prevent",
+          "category": "ambiguous",
+          "returned": 5,
+          "recall@5": 0.5,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ]
+          ]
+        },
+        {
+          "id": "t-bread",
+          "category": "irrelevant_keyword",
+          "returned": 5,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "irrelevant@1": 0.0,
+          "irrelevant@5": 0.8,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Flour"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ]
+          ]
+        },
+        {
+          "id": "t-none-wheat",
+          "category": "unsupported",
+          "returned": 5,
+          "returns_any": true,
+          "ranked": [
+            [
+              "synthetic-mill-leaflet",
+              "Who is at risk"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Definition"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Emergency"
+            ],
+            [
+              "synthetic-mill-manual",
+              "Signs"
+            ],
+            [
+              "synthetic-mill-leaflet",
+              "Preventing"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "typesense_version": "30.2",
+  "embedding": {
+    "model": "nomic-embed-text",
+    "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "dimensions": 768,
+    "document_count": 29,
+    "document_embedding_ms_total": 4671.8
+  }
+}

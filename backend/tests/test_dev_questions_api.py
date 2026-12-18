@@ -13,7 +13,11 @@ from app.core.config import Settings
 from app.main import create_app
 from app.schemas.dev_evidence import DevSource
 from app.services import questions
+from app.services.dev_retrieval import DevHit
 from app.services.dev_sources import build_passages
+from app.services.dev_typesense import DevCollectionError
+from app.services.embeddings import EmbeddingUnavailable
+from app.services.typesense_store import TypesenseUnavailable
 
 SOURCE = DevSource.model_validate(
     {
@@ -136,3 +140,64 @@ def test_broken_library_fails_closed(tmp_path, broken):
         response = ask(client, "What causes PCOS?")
     assert response.status_code == 503
     assert response.json()["status"] == "service_unavailable"
+
+
+# --- ADR-03 experimental retrieval strategies ---------------------------------
+
+
+def test_memory_is_the_default_strategy():
+    assert Settings(_env_file=None).dev_retrieval_strategy == "memory"
+
+
+def strategy_client(library, strategy):
+    settings = Settings(
+        _env_file=None,
+        dev_evidence_enabled=True,
+        dev_passages_path=library,
+        dev_retrieval_strategy=strategy,
+    )
+    return TestClient(create_app(settings))
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        TypesenseUnavailable("down"),
+        EmbeddingUnavailable("down"),
+        DevCollectionError("Index and query embedding models differ"),
+        TimeoutError(),
+    ],
+)
+def test_experimental_retrieval_failure_fails_closed(tmp_path, monkeypatch, error):
+    library = tmp_path / "dev.json"
+    write_library(library)
+
+    async def broken(*_args, **_kwargs):
+        raise error
+
+    monkeypatch.setattr(questions, "search_development_typesense", broken)
+    with strategy_client(library, "typesense_hybrid") as client:
+        response = ask(client, "What causes PCOS?")
+    # No silent fallback to another retriever.
+    assert response.status_code == 503
+    assert response.json()["status"] == "service_unavailable"
+
+
+def test_experimental_retrieval_feeds_the_same_extractive_builder(
+    tmp_path, monkeypatch
+):
+    library = tmp_path / "dev.json"
+    write_library(library)
+    seen = {}
+
+    async def fake(settings, passages, topic, question, search_text, intents, limit):
+        seen["question"] = question
+        return [DevHit(p, 1.0, False) for p in passages]
+
+    monkeypatch.setattr(questions, "search_development_typesense", fake)
+    with strategy_client(library, "typesense_hybrid") as client:
+        data = ask(client, "What causes PCOS?").json()
+    assert seen["question"] == "What causes PCOS?"
+    assert data["status"] == "answered"
+    assert data["grounding"] == "development_unreviewed"
+    assert data["key_points"][0]["text"].startswith("The exact cause of PCOS")

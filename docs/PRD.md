@@ -85,7 +85,9 @@ IDs are stable; "Acceptance" is measurable. Existing PRD docx IDs (US-01..06) ar
 
 Diagnosis, symptom assessment, personalised treatment, medication dosing, fertility
 prediction, emergency triage, medical-record upload, chat history, accounts, payments,
-clinician dashboards, native apps, WhatsApp, Kiswahili/other languages (P2).
+clinician dashboards, native apps, Kiswahili/other languages (P2).
+WhatsApp is in scope as a conversational channel (decision A-25, 17 Dec 2026);
+it never shows clinically unreviewed medical answers.
 
 ## 6. Non-functional requirements (targets are proposals, set after baselines)
 

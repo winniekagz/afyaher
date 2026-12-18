@@ -54,6 +54,9 @@ class DevSource(BaseModel):
         Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9-]{0,15}$")], Text
     ] = Field(default_factory=dict)
     notes: str = ""
+    # Owner decision per source: may its text be copied into the local development
+    # search index (Typesense, embeddings)? Off unless set in the local manifest.
+    search_index_permitted: bool = False
 
 
 class DevSourceManifest(BaseModel):

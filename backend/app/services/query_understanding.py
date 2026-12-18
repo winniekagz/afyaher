@@ -49,9 +49,11 @@ OTHER_CONDITIONS = re.compile(
     r"|urinary tract infections?|anaemia|anemia|asthma|migraines?)\b"
 )
 
-# Refers to the selected condition without naming it ("Can it be cured?").
+# Refers to the selected condition without naming it ("Can it be cured?"), or
+# to the organ it affects ("if one ovary is removed ...").
 TOPIC_REFERENCE = re.compile(
     r"\b(?:it|its|they|them|(?:this|the)\s+(?:condition|syndrome|disease|problem))\b"
+    r"|\bovar(?:y|ies|ian)\b|\bwomb\b|\buterus\b"
 )
 
 # Refers to an earlier message, which AfyaHer does not receive ("explain that more").
@@ -88,6 +90,7 @@ INTENT_RULES: dict[Intent, tuple[re.Pattern[str], tuple[str, ...]]] = {
             r"|\bleads?\s+to\b|\btrigger\w*|\brisk\s+factors?\b|\bgenetic\w*"
             r"|\bhereditar\w*|\binherit\w*|\bcome\s+from\b|\bdevelop\w*"
             r"|\bhow\s+(?:do|does|did)\s+(?:you|people|women|girls|someone|one)\s+get\b"
+            r"|\bruns?\s+in\s+(?:the\s+)?famil\w*"
         ),
         ("cause", "causes"),
     ),
@@ -111,7 +114,11 @@ INTENT_RULES: dict[Intent, tuple[re.Pattern[str], tuple[str, ...]]] = {
     Intent.TREATMENT: (
         re.compile(
             r"\btreat\w*|\bcur(?:e|ed|es|able)\b|\bmanag\w*|\bmedic\w*|\btherap\w*"
-            r"|\bsurg\w*|\boperat\w*|\bget\s+rid\s+of\b|\bgo\s+away\b|\bremov\w*"
+            r"|\bsurg\w*|\boperat\w*|\bget\s+rid\s+of\b|\bgo\s+away\b"
+            # "how are they removed" asks for treatment; "if it is removed" asks
+            # what happens afterwards.
+            r"|(?<!\bis\s)(?<!\bwas\s)(?<!\bwere\s)(?<!\bbeen\s)\bremov\w*"
+            r"|\bfix\w*|\btake\s+(?:\w+\s+){0,2}out\b|\btaken\s+out\b"
         ),
         ("treatment", "managed"),
     ),
@@ -119,6 +126,8 @@ INTENT_RULES: dict[Intent, tuple[re.Pattern[str], tuple[str, ...]]] = {
         re.compile(
             r"\bcomplicat\w*|\brisks?\b(?!\s+factor)|\blong[- ]term\b|\bleads?\s+to\b"
             r"|\bdanger\w*|\bserious\b|\bharm\w*|\bburst\w*|\bruptur\w*|\baffect\w*"
+            r"|\bage\s+(?:earl\w*|fast\w*|quick\w*)|\bmenopaus\w*|\bafterwards?\b"
+            r"|\bemergenc\w*|\burgent\w*|\bagain\b|\bcome\s+back\b|\brecur\w*"
         ),
         ("complications", "risk"),
     ),
@@ -140,6 +149,67 @@ INTENT_RULES: dict[Intent, tuple[re.Pattern[str], tuple[str, ...]]] = {
         ("lifestyle", "weight", "diet"),
     ),
 }
+
+# Everyday phrasing mapped to the words the sources use (17 Dec 2026). Measured
+# on evals/datasets/lay_questions_v1; extend only with a case that needs it.
+# Search adds these terms; sentence selection accepts them as answering the
+# phrase. They never change what is shown, which stays an exact quote.
+LAY_PHRASES: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = tuple(
+    (re.compile(pattern), terms)
+    for pattern, terms in (
+        (
+            r"\bgo(?:es)?\s+away\b|\bdisappear\w*|\bon\s+(?:its|their)\s+own\b",
+            ("resolve", "resolution", "regress", "spontaneous", "spontaneously"),
+        ),
+        (r"\bburst\w*|\bpop\w*", ("rupture", "ruptured")),
+        (r"\btwist\w*", ("torsion", "rotation", "detorsion")),
+        (
+            r"\bage\s+(?:earl\w*|fast\w*|quick\w*)|\bageing\b|\baging\b",
+            ("menopause", "menopausal"),
+        ),
+        (
+            r"\b(?:only\s+)?one\s+ovary\b|\bovary\s+(?:is\s+|was\s+)?removed\b",
+            ("oophorectomy", "unilateral", "removal"),
+        ),
+        (
+            r"\btake\s+(?:\w+\s+){0,2}out\b|\btaken\s+out\b",
+            ("removal", "oophorectomy", "excision"),
+        ),
+        (r"\bfix\w*", ("treatment", "management", "surgery", "detorsion")),
+        (r"\bagain\b|\bcome\s+back\b", ("recurrence", "recurrent", "recur")),
+        (
+            r"\bruns?\s+in\s+(?:the\s+)?famil\w*|\bfamil(?:y|ies)\b",
+            ("genetic", "heritability", "familial", "relatives"),
+        ),
+        (
+            r"\bbab(?:y|ies)\b|\bhave\s+children\b|\bget\s+pregnant\b",
+            ("fertility", "pregnancy", "conception"),
+        ),
+        (r"\bemergenc\w*|\burgent\w*", ("emergency", "prompt", "delay")),
+        (
+            r"\bfeels?\s+like\b|\bhow\s+(?:do|would)\s+(?:you|i)\s+know\b",
+            ("symptoms", "pain", "presentation"),
+        ),
+        (r"\btest\w*|\bscan\w*", ("ultrasound", "imaging", "diagnosis")),
+        (r"\bfoods?\b|\beat\w*", ("diet", "dietary", "nutrition")),
+        (
+            r"\bextra\s+hair\b|\bfacial\s+hair\b|\bhair\s+on\s+(?:the|my|her)\s+face\b",
+            ("hirsutism",),
+        ),
+        (r"\bweight\b", ("weight", "obesity")),
+    )
+)
+
+
+def lay_terms(text: str) -> dict[str, tuple[str, ...]]:
+    """For each everyday word in ``text``, the source terms that answer it."""
+    found: dict[str, tuple[str, ...]] = {}
+    for pattern, terms in LAY_PHRASES:
+        for match in pattern.finditer(text):
+            for word in match.group().split():
+                found[word] = tuple(dict.fromkeys((*found.get(word, ()), *terms)))
+    return found
+
 
 # Words that frame a question but carry no searchable meaning, in addition to
 # the retriever's English stopwords.
@@ -218,11 +288,55 @@ def build_search_text(
                 terms.append(word)
 
     add(w for w in tokenize(text) if w not in QUESTION_WORDS and len(w) > 1)
+    add(t for terms in lay_terms(text).values() for t in terms)
     if source is TopicSource.SELECTED:
         add(TOPIC_SEARCH_TERMS[topic])
     for intent in intents:
         add(INTENT_RULES[intent][1])
     return " ".join(terms)
+
+
+# Open or emotional messages that name no specific need (17 Dec 2026). They get a
+# tap-to-answer choice instead of a guessed answer or "outside my topics".
+VAGUE = re.compile(
+    r"^(?:ok(?:ay)?\s+(?:so\s+)?)?(?:"
+    r"is\s+(?:it|this|that)\s+(?:bad|normal|ok(?:ay)?|good|common)\b"
+    r"|what\s+(?:now|next)\b|what\s+happens\s+(?:now|next)\b"
+    r"|what\s+(?:do|should)\s+i\s+do\b|help\s+me\s+understand\b"
+    r"|tell\s+me\s+(?:everything|more)\b|explain\b|where\s+do\s+i\s+start\b"
+    r"|i(?:'m|\s+am)\s+(?:so\s+|really\s+)?(?:scared|worried|afraid|confused|lost|anxious)\b"
+    r"|i\s+(?:was|have\s+been|got|just\s+got)\s+(?:just\s+)?diagnosed\b"
+    r"|i\s+(?:just\s+)?(?:found\s+out|learned)\b"
+    r"|(?:the|my)\s+doctor\s+(?:said|says|told\s+me|found)\b"
+    r"|i\s+(?:had|have\s+had)\s+(?:surgery|an\s+operation)\b"
+    r"|what\s+does\s+(?:this|it|that)\s+mean(?:\s+for\s+me)?$"
+    r"|what\s+is\s+it\s+like\b"
+    r")"
+)
+EMOTION = re.compile(r"\b(?:scared|worried|afraid|anxious|confused|lost)\b")
+PRONOUNS = frozenset("i i'm im me my mine it its this that they them we you".split())
+
+
+def needs_clarification(text: str, understanding: "QuestionUnderstanding") -> bool:
+    """A message too open to search well: ask which need it is about.
+
+    Runs after the urgent and personal-advice screens, never instead of them.
+    Another named condition stays out of scope rather than being clarified.
+    """
+    norm = normalise(text).rstrip("?!. ")
+    if OTHER_CONDITIONS.search(norm):
+        return False
+    if VAGUE.match(norm):
+        return True
+    content = [
+        w
+        for w in tokenize(norm)
+        if w not in QUESTION_WORDS
+        and w not in PRONOUNS
+        and not TOPIC_PATTERNS[understanding.topic].fullmatch(w)
+        and w not in TOPIC_SEARCH_TERMS[understanding.topic]
+    ]
+    return not understanding.intents and not content and not lay_terms(norm)
 
 
 def understand_question(request: EducationalRequest) -> QuestionUnderstanding:
